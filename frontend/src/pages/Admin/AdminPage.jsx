@@ -1,6 +1,9 @@
 import { useAuth } from "../../context/AuthContext";
-import { ShieldCheck, Users, Briefcase, BarChart3, Settings, LogOut } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { ShieldCheck, Users, Briefcase, BarChart3, Settings, LogOut, Home } from "lucide-react";
+import { useNavigate, Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator, BreadcrumbPage } from "@/components/ui/breadcrumb";
 
 export default function AdminPage() {
   const { user, logout } = useAuth();
@@ -12,128 +15,139 @@ export default function AdminPage() {
   };
 
   const stats = [
-    { label: "Utilisateurs", value: "—", icon: Users, color: "bg-blue-500" },
-    { label: "Offres publiées", value: "—", icon: Briefcase, color: "bg-emerald-500" },
-    { label: "Candidatures", value: "—", icon: BarChart3, color: "bg-violet-500" },
-    { label: "Paramètres", value: "", icon: Settings, color: "bg-slate-500" },
+    { label: "Utilisateurs", value: "—", icon: Users, color: "text-blue-600", bgColor: "bg-blue-100" },
+    { label: "Offres publiées", value: "—", icon: Briefcase, color: "text-emerald-600", bgColor: "bg-emerald-100" },
+    { label: "Candidatures", value: "—", icon: BarChart3, color: "text-violet-600", bgColor: "bg-violet-100" },
+    { label: "Paramètres", value: "—", icon: Settings, color: "text-slate-600", bgColor: "bg-slate-100" },
   ];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
-      {/* Header */}
-      <header className="border-b border-slate-800 bg-slate-900 px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-violet-600 flex items-center justify-center">
-            <ShieldCheck size={20} className="text-white" />
-          </div>
-          <div>
-            <h1 className="text-sm font-semibold text-white">Panneau d'administration</h1>
-            <p className="text-xs text-slate-400">Job Board — Accès restreint</p>
-          </div>
+    <div className="min-h-screen bg-slate-50 flex flex-col">
+      {/* Navbar / Header */}
+      <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-white px-4 md:px-6 shadow-sm">
+        <Link to="/" className="flex items-center gap-2 font-bold text-xl text-blue-600">
+          <Briefcase className="w-6 h-6" />
+          <span className="hidden md:inline">JobBoard</span>
+        </Link>
+        <div className="w-px h-6 bg-slate-200 mx-2 hidden md:block"></div>
+        <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+          <ShieldCheck className="w-5 h-5 text-indigo-600" />
+          <span>Administration</span>
         </div>
-
-        <div className="flex items-center gap-4">
-          <div className="text-right">
-            <p className="text-sm font-medium text-white">{user?.firstname} {user?.lastname}</p>
-            <p className="text-xs text-violet-400 font-medium uppercase tracking-wide">Admin</p>
+        
+        <div className="ml-auto flex items-center gap-4">
+          <div className="hidden md:flex flex-col text-right">
+            <span className="text-sm font-medium text-slate-900">{user?.firstname} {user?.lastname}</span>
+            <span className="text-xs font-semibold text-indigo-600 uppercase tracking-wider">Admin</span>
           </div>
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-2 text-sm text-slate-400 hover:text-red-400 transition-colors cursor-pointer"
-          >
-            <LogOut size={16} />
+          <Button variant="ghost" size="sm" onClick={handleLogout} className="text-slate-500 hover:text-red-600">
+            <LogOut className="w-4 h-4 mr-2 hidden sm:inline" />
             Déconnexion
-          </button>
+          </Button>
         </div>
       </header>
 
-      {/* Contenu principal */}
-      <main className="max-w-6xl mx-auto px-6 py-10">
-        {/* Bannière de bienvenue */}
-        <div className="rounded-2xl bg-gradient-to-r from-violet-900/50 to-indigo-900/50 border border-violet-700/40 p-6 mb-10">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-xl bg-violet-600 flex items-center justify-center flex-shrink-0">
-              <ShieldCheck size={28} className="text-white" />
+      {/* Main Content */}
+      <main className="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full">
+        <div className="mb-8">
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink href="/">
+                  <Home className="w-4 h-4" />
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>Tableau de bord administrateur</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+        </div>
+
+        {/* Welcome Banner */}
+        <Card className="mb-8 bg-blue-600 text-white border-0 shadow-md">
+          <CardHeader className="pb-4">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
+                <ShieldCheck className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <CardTitle className="text-2xl font-bold text-white">
+                  Bonjour, {user?.firstname} 👋
+                </CardTitle>
+                <CardDescription className="text-blue-100 text-base mt-1">
+                  Gérez les utilisateurs, les offres et surveillez l'activité de la plateforme depuis votre espace.
+                </CardDescription>
+              </div>
             </div>
-            <div>
-              <h2 className="text-xl font-bold text-white">
-                Bienvenue, {user?.firstname} 👋
-              </h2>
-              <p className="text-slate-400 text-sm mt-1">
-                Vous êtes connecté en tant qu'administrateur. Vous avez accès à toutes les fonctionnalités de gestion.
-              </p>
-            </div>
+          </CardHeader>
+        </Card>
+
+        {/* Stats Grid */}
+        <div className="mb-8">
+          <h2 className="text-lg font-semibold text-slate-900 mb-4">Vue d'ensemble</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {stats.map(({ label, value, icon: Icon, color, bgColor }) => (
+              <Card key={label} className="shadow-sm border-slate-200">
+                <CardContent className="p-6 flex items-center gap-4">
+                  <div className={`w-12 h-12 rounded-lg ${bgColor} flex items-center justify-center shrink-0`}>
+                    <Icon className={`w-6 h-6 ${color}`} />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-slate-500">{label}</p>
+                    <h3 className="text-2xl font-bold text-slate-900">{value}</h3>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </div>
 
-        {/* Cartes de statistiques */}
-        <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-4">
-          Vue d'ensemble
-        </h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-          {stats.map(({ label, value, icon: Icon, color }) => (
-            <div
-              key={label}
-              className="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col gap-3 hover:border-slate-700 transition-colors"
-            >
-              <div className={`w-10 h-10 rounded-lg ${color} flex items-center justify-center`}>
-                <Icon size={20} className="text-white" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-white">{value || "—"}</p>
-                <p className="text-sm text-slate-400">{label}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Section actions */}
-        <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-4">
-          Actions rapides
-        </h3>
-        <div className="grid md:grid-cols-3 gap-4">
-          <ActionCard
-            icon={Users}
-            title="Gérer les utilisateurs"
-            description="Consulter, modifier ou supprimer les comptes utilisateurs."
-            color="text-blue-400"
-            disabled
-          />
-          <ActionCard
-            icon={Briefcase}
-            title="Gérer les offres"
-            description="Modérer et administrer les offres d'emploi publiées."
-            color="text-emerald-400"
-            disabled
-          />
-          <ActionCard
-            icon={Settings}
-            title="Paramètres"
-            description="Configurer les options globales de la plateforme."
-            color="text-slate-400"
-            disabled
-          />
+        {/* Actions Grid */}
+        <div>
+          <h2 className="text-lg font-semibold text-slate-900 mb-4">Actions rapides</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <ActionCard
+              icon={Users}
+              title="Gérer les utilisateurs"
+              description="Consulter, modifier ou bloquer les comptes des candidats et recruteurs."
+              actionText="Voir les utilisateurs"
+            />
+            <ActionCard
+              icon={Briefcase}
+              title="Gérer les offres d'emploi"
+              description="Modérer, valider ou supprimer les annonces publiées sur la plateforme."
+              actionText="Voir les offres"
+            />
+            <ActionCard
+              icon={Settings}
+              title="Configuration globale"
+              description="Ajuster les paramètres système et les catégories professionnelles."
+              actionText="Ouvrir les paramètres"
+            />
+          </div>
         </div>
       </main>
     </div>
   );
 }
 
-function ActionCard({ icon: Icon, title, description, color, disabled }) {
+function ActionCard({ icon: Icon, title, description, actionText }) {
   return (
-    <div
-      className={`bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col gap-3 ${
-        disabled ? "opacity-60 cursor-not-allowed" : "hover:border-slate-600 cursor-pointer transition-colors"
-      }`}
-    >
-      <Icon size={22} className={color} />
-      <div>
-        <p className="font-semibold text-white text-sm">{title}</p>
-        <p className="text-xs text-slate-400 mt-1 leading-relaxed">{description}</p>
-      </div>
-      {disabled && (
-        <span className="text-xs text-slate-600 mt-auto">Bientôt disponible</span>
-      )}
-    </div>
+    <Card className="flex flex-col shadow-sm border-slate-200">
+      <CardHeader>
+        <div className="w-10 h-10 rounded-md bg-slate-100 flex items-center justify-center mb-2">
+          <Icon className="w-5 h-5 text-slate-700" />
+        </div>
+        <CardTitle className="text-lg">{title}</CardTitle>
+        <CardDescription className="text-sm">{description}</CardDescription>
+      </CardHeader>
+      <CardFooter className="mt-auto pt-0">
+        <Button variant="outline" className="w-full" disabled>
+          {actionText}
+        </Button>
+      </CardFooter>
+    </Card>
   );
 }

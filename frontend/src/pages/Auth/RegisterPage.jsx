@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Mail, Lock, User, Eye, EyeOff, Loader2, AlertCircle, Briefcase, ArrowRight, Phone } from "lucide-react";
+import { Mail, Lock, User, Eye, EyeOff, Loader2, AlertCircle, Briefcase, Phone, CheckCircle2 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -54,224 +57,219 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-80px)] flex items-center justify-center px-4 py-12 bg-slate-50">
-      <div className="w-full max-w-lg">
-        {/* Card principale */}
-        <div className="bg-white rounded-2xl shadow-xl border border-slate-100 p-8">
-          {/* Header */}
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 mb-4 shadow-xs">
-              <Briefcase className="w-7 h-7" />
-            </div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-              Créer un compte
+    <div className="h-[calc(100vh-64px)] flex bg-slate-50 overflow-hidden">
+      {/* Right Column - Branding/Image (Hidden on mobile) */}
+      <div className="hidden lg:flex lg:w-1/2 bg-slate-900 relative overflow-hidden flex-col justify-between p-12 order-2">
+        <div className="relative z-10">
+          <Link to="/" className="flex items-center gap-2 text-white font-bold text-2xl">
+            <Briefcase className="w-8 h-8 text-blue-500" />
+            <span>JobBoard</span>
+          </Link>
+          <div className="mt-16 max-w-lg">
+            <h1 className="text-4xl font-extrabold text-white tracking-tight leading-tight">
+              Donnez un nouvel élan à votre carrière.
             </h1>
-            <p className="text-sm text-slate-500 mt-2">
-              Rejoignez notre plateforme de mise en relation et de recrutement
+            <p className="mt-6 text-slate-300 text-lg leading-relaxed">
+              Créez votre profil en quelques clics, postulez facilement et suivez vos candidatures depuis un tableau de bord unique.
+            </p>
+          </div>
+          
+          <div className="mt-12 space-y-5">
+            <div className="flex items-center gap-4 text-slate-300">
+              <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" />
+              <span className="text-lg">Des milliers d'offres exclusives</span>
+            </div>
+            <div className="flex items-center gap-4 text-slate-300">
+              <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" />
+              <span className="text-lg">Contact direct avec les recruteurs</span>
+            </div>
+            <div className="flex items-center gap-4 text-slate-300">
+              <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" />
+              <span className="text-lg">Suivi de candidature en temps réel</span>
+            </div>
+          </div>
+        </div>
+        
+        {/* Decorative elements */}
+        <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-blue-600/20 blur-3xl" />
+        <div className="absolute bottom-1/4 -left-24 w-72 h-72 rounded-full bg-indigo-500/20 blur-3xl" />
+      </div>
+
+      {/* Left Column - Form */}
+      <div className="flex-1 flex flex-col justify-center px-4 py-12 sm:px-6 lg:flex-none lg:w-1/2 lg:px-20 xl:px-24 bg-white order-1 overflow-y-auto">
+        <div className="mx-auto w-full max-w-md">
+          <div className="lg:hidden mb-8">
+            <Link to="/" className="flex items-center gap-2 font-bold text-2xl text-blue-600">
+              <Briefcase className="w-8 h-8" />
+              <span>JobBoard</span>
+            </Link>
+          </div>
+          
+          <div>
+            <h2 className="text-3xl font-bold tracking-tight text-slate-900">
+              Inscription
+            </h2>
+            <p className="mt-2 text-sm text-slate-500">
+              Vous avez déjà un compte ?{" "}
+              <Link to="/login" className="font-semibold text-blue-600 hover:text-blue-500 hover:underline">
+                Se connecter
+              </Link>
             </p>
           </div>
 
-          {/* Message d'erreur */}
-          {errorMessage && (
-            <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200/80 flex items-start gap-3 text-red-700 text-sm">
-              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
-
-          {/* Formulaire */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Type de profil (Rôle) */}
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">
-                Vous êtes :
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setFormData((prev) => ({ ...prev, role: "STUDENT" }))}
-                  className={`py-2.5 px-4 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
-                    formData.role === "STUDENT"
-                      ? "bg-blue-50 border-blue-600 text-blue-700 shadow-xs"
-                      : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-                  }`}
-                >
-                  🎓 Candidat / Étudiant
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFormData((prev) => ({ ...prev, role: "RECRUITER" }))}
-                  className={`py-2.5 px-4 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
-                    formData.role === "RECRUITER"
-                      ? "bg-blue-50 border-blue-600 text-blue-700 shadow-xs"
-                      : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-                  }`}
-                >
-                  🏢 Entreprise / Recruteur
-                </button>
+          <div className="mt-8">
+            {errorMessage && (
+              <div className="mb-6 p-4 rounded-lg bg-red-50 flex items-start gap-3 text-red-700 text-sm border border-red-100">
+                <AlertCircle className="w-5 h-5 shrink-0 text-red-600" />
+                <span className="font-medium">{errorMessage}</span>
               </div>
-            </div>
+            )}
 
-            {/* Prénom & Nom */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label
-                  htmlFor="firstname"
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5"
-                >
-                  Prénom *
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <User className="w-4 h-4" />
+            <form onSubmit={handleSubmit} className="space-y-5">
+              
+              <div className="space-y-3 mb-6">
+                <Label className="text-sm font-semibold">Je suis un(e) :</Label>
+                <div className="grid grid-cols-2 gap-3">
+                  <div 
+                    onClick={() => setFormData((prev) => ({ ...prev, role: "STUDENT" }))}
+                    className={`cursor-pointer rounded-lg border-2 p-3 text-center transition-all ${
+                      formData.role === "STUDENT" 
+                        ? "border-blue-600 bg-blue-50 text-blue-700" 
+                        : "border-slate-200 hover:border-slate-300 text-slate-600"
+                    }`}
+                  >
+                    <span className="block text-xl mb-1">🎓</span>
+                    <span className="block text-sm font-medium">Candidat</span>
                   </div>
-                  <input
-                    id="firstname"
-                    name="firstname"
+                  <div 
+                    onClick={() => setFormData((prev) => ({ ...prev, role: "RECRUITER" }))}
+                    className={`cursor-pointer rounded-lg border-2 p-3 text-center transition-all ${
+                      formData.role === "RECRUITER" 
+                        ? "border-blue-600 bg-blue-50 text-blue-700" 
+                        : "border-slate-200 hover:border-slate-300 text-slate-600"
+                    }`}
+                  >
+                    <span className="block text-xl mb-1">🏢</span>
+                    <span className="block text-sm font-medium">Recruteur</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="firstname">Prénom *</Label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <User className="h-4 w-4 text-slate-400" />
+                    </div>
+                    <Input
+                      id="firstname"
+                      name="firstname"
+                      type="text"
+                      placeholder="Jean"
+                      value={formData.firstname}
+                      onChange={handleChange}
+                      className="pl-10"
+                      required
+                    />
+                  </div>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="lastname">Nom *</Label>
+                  <Input
+                    id="lastname"
+                    name="lastname"
                     type="text"
-                    required
-                    value={formData.firstname}
+                    placeholder="Dupont"
+                    value={formData.lastname}
                     onChange={handleChange}
-                    placeholder="Jean"
-                    className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 placeholder:text-slate-400 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition-all"
+                    required
                   />
                 </div>
               </div>
 
-              <div>
-                <label
-                  htmlFor="lastname"
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5"
-                >
-                  Nom *
-                </label>
-                <input
-                  id="lastname"
-                  name="lastname"
-                  type="text"
-                  required
-                  value={formData.lastname}
-                  onChange={handleChange}
-                  placeholder="Dupont"
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 placeholder:text-slate-400 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition-all"
-                />
-              </div>
-            </div>
-
-            {/* Email */}
-            <div>
-              <label
-                htmlFor="email"
-                className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5"
-              >
-                Adresse email *
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                  <Mail className="w-5 h-5" />
+              <div className="space-y-2">
+                <Label htmlFor="email">Adresse e-mail *</Label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <Mail className="h-4 w-4 text-slate-400" />
+                  </div>
+                  <Input
+                    id="email"
+                    name="email"
+                    type="email"
+                    placeholder="nom@exemple.com"
+                    value={formData.email}
+                    onChange={handleChange}
+                    className="pl-10"
+                    required
+                  />
                 </div>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="jean.dupont@exemple.com"
-                  className="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 placeholder:text-slate-400 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition-all"
-                />
               </div>
-            </div>
 
-            {/* Téléphone (Optionnel) */}
-            <div>
-              <label
-                htmlFor="phone"
-                className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5"
-              >
-                Numéro de téléphone <span className="text-slate-400 normal-case font-normal">(optionnel)</span>
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                  <Phone className="w-4 h-4" />
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="phone">Téléphone <span className="text-slate-400 font-normal">(Optionnel)</span></Label>
                 </div>
-                <input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  placeholder="06 12 34 56 78"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 placeholder:text-slate-400 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition-all"
-                />
-              </div>
-            </div>
-
-            {/* Mot de passe */}
-            <div>
-              <label
-                htmlFor="password"
-                className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5"
-              >
-                Mot de passe * <span className="text-slate-400 normal-case font-normal">(min. 6 car.)</span>
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                  <Lock className="w-5 h-5" />
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <Phone className="h-4 w-4 text-slate-400" />
+                  </div>
+                  <Input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    placeholder="06 12 34 56 78"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    className="pl-10"
+                  />
                 </div>
-                <input
-                  id="password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  required
-                  value={formData.password}
-                  onChange={handleChange}
-                  placeholder="••••••••"
-                  className="w-full pl-11 pr-11 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 placeholder:text-slate-400 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white transition-all"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
               </div>
-            </div>
 
-            {/* Bouton d'inscription */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full mt-2 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 font-medium text-sm shadow-md hover:shadow-lg shadow-blue-500/20 transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Création du compte...</span>
-                </>
-              ) : (
-                <>
-                  <span>Créer mon compte</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-          </form>
+              <div className="space-y-2">
+                <Label htmlFor="password">Mot de passe *</Label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <Lock className="h-4 w-4 text-slate-400" />
+                  </div>
+                  <Input
+                    id="password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Min. 6 caractères"
+                    value={formData.password}
+                    onChange={handleChange}
+                    className="pl-10 pr-10"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
 
-          {/* Lien vers Connexion */}
-          <div className="mt-6 pt-6 border-t border-slate-100 text-center">
-            <p className="text-sm text-slate-600">
-              Vous possédez déjà un compte ?{" "}
-              <Link
-                to="/login"
-                className="font-semibold text-blue-600 hover:text-blue-700 transition-colors inline-flex items-center gap-1"
-              >
-                Se connecter
-              </Link>
-            </p>
+              <div className="pt-2">
+                <Button type="submit" className="w-full h-11" disabled={loading}>
+                  {loading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Création en cours...
+                    </>
+                  ) : (
+                    "Créer mon compte"
+                  )}
+                </Button>
+                <p className="mt-4 text-xs text-center text-slate-500">
+                  En créant un compte, vous acceptez nos conditions d'utilisation et notre politique de confidentialité.
+                </p>
+              </div>
+            </form>
           </div>
         </div>
       </div>
