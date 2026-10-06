@@ -13,7 +13,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { adminApi } from "../../api/adminApi";
 import { Button } from "@/components/ui/button";
 import {
@@ -57,24 +58,15 @@ export default function AdminPage() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("overview");
 
-  const [users, setUsers] = useState([]);
-  const [companies, setCompanies] = useState([]);
+  const { data: users = [] } = useQuery({
+    queryKey: ["admin", "students"],
+    queryFn: adminApi.getStudents,
+  });
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const [studentsData, recruitersData] = await Promise.all([
-          adminApi.getStudents(),
-          adminApi.getRecruiters(),
-        ]);
-        setUsers(studentsData);
-        setCompanies(recruitersData);
-      } catch (error) {
-        console.error("Erreur lors de la récupération des données", error);
-      }
-    }
-    fetchData();
-  }, []);
+  const { data: companies = [] } = useQuery({
+    queryKey: ["admin", "recruiters"],
+    queryFn: adminApi.getRecruiters,
+  });
 
   const handleLogout = () => {
     logout();
