@@ -1,0 +1,32 @@
+const express = require("express");
+const cors = require("cors");
+const dotenv = require("dotenv");
+const db = require("./config/db");
+
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+// Middlewares
+app.use(cors());
+app.use(express.json());
+
+// Route test de santé & connexion DB
+app.get("/api/health", async (req, res) => {
+  try {
+    const [rows] = await db.query("SELECT 1 + 1 AS solution");
+    res.json({
+      status: "success",
+      message: "API connectée à MySQL !",
+      dbCheck: rows[0].solution === 2,
+    });
+  } catch (error) {
+    res.status(500).json({ status: "error", message: error.message });
+  }
+});
+
+// Démarrage du serveur
+app.listen(PORT, () => {
+  console.log(` Serveur backend démarré sur http://localhost:${PORT}`);
+});
