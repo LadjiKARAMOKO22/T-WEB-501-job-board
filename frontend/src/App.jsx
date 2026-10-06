@@ -7,7 +7,7 @@ import Home from "./pages/Home/Home.jsx";
 import JobsPage from "./pages/Jobs/JobsPage.jsx";
 import LoginPage from "./pages/Auth/LoginPage.jsx";
 import RegisterPage from "./pages/Auth/RegisterPage.jsx";
-import NotFoundPage from "./pages/NotFound/NotFoundPage.jsx";
+import NotFoundPage from "./pages/Errors/NotFoundPage.jsx";
 import UnauthorizedPage from "./pages/Errors/UnauthorizedPage.jsx";
 
 // Pages protégées
