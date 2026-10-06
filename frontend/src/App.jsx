@@ -1,22 +1,34 @@
 import { Routes, Route } from "react-router-dom";
 import MainLayout from "./layouts/MainLayout.jsx";
+import ProtectedRoute from "./router/ProtectedRoute.jsx";
 
-// Pages
+// Pages publiques
 import Home from "./pages/Home/Home.jsx";
 import JobsPage from "./pages/Jobs/JobsPage.jsx";
 import LoginPage from "./pages/Auth/LoginPage.jsx";
 import RegisterPage from "./pages/Auth/RegisterPage.jsx";
-import NotFoundPage from "./pages/NotFound/NotFoundPage.jsx";
+import NotFoundPage from "./pages/Errors/NotFoundPage.jsx";
+import UnauthorizedPage from "./pages/Errors/UnauthorizedPage.jsx";
+
+// Pages protégées
+import AdminPage from "./pages/Admin/AdminPage.jsx";
 
 export default function App() {
   return (
     <Routes>
+      {/* Routes publiques (avec le layout commun) */}
       <Route element={<MainLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/jobs" element={<JobsPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/unauthorized" element={<UnauthorizedPage />} />
         <Route path="*" element={<NotFoundPage />} />
+      </Route>
+
+      {/* Routes réservées aux ADMIN (sans layout commun, design propre) */}
+      <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
+        <Route path="/admin" element={<AdminPage />} />
       </Route>
     </Routes>
   );
