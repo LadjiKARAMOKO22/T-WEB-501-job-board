@@ -1,10 +1,18 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Mail, Lock, Eye, EyeOff, Loader2, AlertCircle, Briefcase } from "lucide-react";
-import { useAuth } from "../../context/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  AlertCircle,
+  Briefcase,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+} from "lucide-react";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -55,7 +63,10 @@ export default function LoginPage() {
       {/* Left Column - Branding/Image (Hidden on mobile) */}
       <div className="hidden lg:flex lg:w-1/2 bg-blue-600 relative overflow-hidden flex-col justify-between p-12">
         <div className="relative z-10">
-          <Link to="/" className="flex items-center gap-2 text-white font-bold text-2xl">
+          <Link
+            to="/"
+            className="flex items-center gap-2 text-white font-bold text-2xl"
+          >
             <Briefcase className="w-8 h-8" />
             <span>JobBoard</span>
           </Link>
@@ -64,42 +75,40 @@ export default function LoginPage() {
               Trouvez l'emploi qui vous correspond vraiment.
             </h1>
             <p className="mt-6 text-blue-100 text-lg leading-relaxed">
-              Rejoignez des milliers de candidats et d'entreprises sur la plateforme de recrutement nouvelle génération.
+              Rejoignez des milliers de candidats et d'entreprises sur la
+              plateforme de recrutement nouvelle génération.
             </p>
           </div>
         </div>
-        
+
         {/* Decorative elements */}
         <div className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full bg-blue-500/50 blur-3xl" />
         <div className="absolute top-1/4 -right-24 w-72 h-72 rounded-full bg-blue-400/40 blur-3xl" />
-        
-        <div className="relative z-10 flex items-center gap-4 text-blue-100 text-sm">
-          <div className="flex -space-x-3">
-            <img className="w-10 h-10 rounded-full border-2 border-blue-600" src="https://i.pravatar.cc/100?img=1" alt="Avatar" />
-            <img className="w-10 h-10 rounded-full border-2 border-blue-600" src="https://i.pravatar.cc/100?img=2" alt="Avatar" />
-            <img className="w-10 h-10 rounded-full border-2 border-blue-600" src="https://i.pravatar.cc/100?img=3" alt="Avatar" />
-          </div>
-          <p>Plus de 10 000 recruteurs actifs</p>
-        </div>
       </div>
 
       {/* Right Column - Form */}
       <div className="flex-1 flex flex-col justify-center px-4 sm:px-6 lg:flex-none lg:w-1/2 lg:px-20 xl:px-24 bg-white">
         <div className="mx-auto w-full max-w-sm lg:w-96">
           <div className="lg:hidden mb-8">
-            <Link to="/" className="flex items-center gap-2 font-bold text-2xl text-blue-600">
+            <Link
+              to="/"
+              className="flex items-center gap-2 font-bold text-2xl text-blue-600"
+            >
               <Briefcase className="w-8 h-8" />
               <span>JobBoard</span>
             </Link>
           </div>
-          
+
           <div>
             <h2 className="text-3xl font-bold tracking-tight text-slate-900">
               Connexion
             </h2>
             <p className="mt-2 text-sm text-slate-500">
               Vous n'avez pas de compte ?{" "}
-              <Link to="/register" className="font-semibold text-blue-600 hover:text-blue-500 hover:underline">
+              <Link
+                to="/register"
+                className="font-semibold text-blue-600 hover:text-blue-500 hover:underline"
+              >
                 S'inscrire gratuitement
               </Link>
             </p>
@@ -137,7 +146,10 @@ export default function LoginPage() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="password">Mot de passe</Label>
-                  <a href="#" className="text-sm font-semibold text-blue-600 hover:text-blue-500">
+                  <a
+                    href="#"
+                    className="text-sm font-semibold text-blue-600 hover:text-blue-500"
+                  >
                     Mot de passe oublié ?
                   </a>
                 </div>
@@ -161,7 +173,11 @@ export default function LoginPage() {
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
                   </button>
                 </div>
               </div>

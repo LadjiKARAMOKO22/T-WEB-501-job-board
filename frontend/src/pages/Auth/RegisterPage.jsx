@@ -1,10 +1,21 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Mail, Lock, User, Eye, EyeOff, Loader2, AlertCircle, Briefcase, Phone, CheckCircle2 } from "lucide-react";
-import { useAuth } from "../../context/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  AlertCircle,
+  Briefcase,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+  Phone,
+  User,
+} from "lucide-react";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -32,7 +43,12 @@ export default function RegisterPage() {
     e.preventDefault();
     setErrorMessage("");
 
-    if (!formData.firstname || !formData.lastname || !formData.email || !formData.password) {
+    if (
+      !formData.firstname ||
+      !formData.lastname ||
+      !formData.email ||
+      !formData.password
+    ) {
       setErrorMessage("Veuillez remplir tous les champs obligatoires.");
       return;
     }
@@ -61,7 +77,10 @@ export default function RegisterPage() {
       {/* Right Column - Branding/Image (Hidden on mobile) */}
       <div className="hidden lg:flex lg:w-1/2 bg-slate-900 relative overflow-hidden flex-col justify-between p-12 order-2">
         <div className="relative z-10">
-          <Link to="/" className="flex items-center gap-2 text-white font-bold text-2xl">
+          <Link
+            to="/"
+            className="flex items-center gap-2 text-white font-bold text-2xl"
+          >
             <Briefcase className="w-8 h-8 text-blue-500" />
             <span>JobBoard</span>
           </Link>
@@ -70,10 +89,11 @@ export default function RegisterPage() {
               Donnez un nouvel élan à votre carrière.
             </h1>
             <p className="mt-6 text-slate-300 text-lg leading-relaxed">
-              Créez votre profil en quelques clics, postulez facilement et suivez vos candidatures depuis un tableau de bord unique.
+              Créez votre profil en quelques clics, postulez facilement et
+              suivez vos candidatures depuis un tableau de bord unique.
             </p>
           </div>
-          
+
           <div className="mt-12 space-y-5">
             <div className="flex items-center gap-4 text-slate-300">
               <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" />
@@ -81,15 +101,19 @@ export default function RegisterPage() {
             </div>
             <div className="flex items-center gap-4 text-slate-300">
               <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" />
-              <span className="text-lg">Contact direct avec les recruteurs</span>
+              <span className="text-lg">
+                Contact direct avec les recruteurs
+              </span>
             </div>
             <div className="flex items-center gap-4 text-slate-300">
               <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" />
-              <span className="text-lg">Suivi de candidature en temps réel</span>
+              <span className="text-lg">
+                Suivi de candidature en temps réel
+              </span>
             </div>
           </div>
         </div>
-        
+
         {/* Decorative elements */}
         <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-blue-600/20 blur-3xl" />
         <div className="absolute bottom-1/4 -left-24 w-72 h-72 rounded-full bg-indigo-500/20 blur-3xl" />
@@ -99,19 +123,25 @@ export default function RegisterPage() {
       <div className="flex-1 flex flex-col justify-center px-4 py-12 sm:px-6 lg:flex-none lg:w-1/2 lg:px-20 xl:px-24 bg-white order-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-md">
           <div className="lg:hidden mb-8">
-            <Link to="/" className="flex items-center gap-2 font-bold text-2xl text-blue-600">
+            <Link
+              to="/"
+              className="flex items-center gap-2 font-bold text-2xl text-blue-600"
+            >
               <Briefcase className="w-8 h-8" />
               <span>JobBoard</span>
             </Link>
           </div>
-          
+
           <div>
             <h2 className="text-3xl font-bold tracking-tight text-slate-900">
               Inscription
             </h2>
             <p className="mt-2 text-sm text-slate-500">
               Vous avez déjà un compte ?{" "}
-              <Link to="/login" className="font-semibold text-blue-600 hover:text-blue-500 hover:underline">
+              <Link
+                to="/login"
+                className="font-semibold text-blue-600 hover:text-blue-500 hover:underline"
+              >
                 Se connecter
               </Link>
             </p>
@@ -126,30 +156,31 @@ export default function RegisterPage() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-5">
-              
               <div className="space-y-3 mb-6">
                 <Label className="text-sm font-semibold">Je suis un(e) :</Label>
-                <div className="grid grid-cols-2 gap-3">
-                  <div 
-                    onClick={() => setFormData((prev) => ({ ...prev, role: "STUDENT" }))}
+                <div className="grid grid-cols-2 gap-3 ">
+                  <div
+                    onClick={() =>
+                      setFormData((prev) => ({ ...prev, role: "STUDENT" }))
+                    }
                     className={`cursor-pointer rounded-lg border-2 p-3 text-center transition-all ${
-                      formData.role === "STUDENT" 
-                        ? "border-blue-600 bg-blue-50 text-blue-700" 
+                      formData.role === "STUDENT"
+                        ? "border-blue-600 bg-blue-50 text-blue-700"
                         : "border-slate-200 hover:border-slate-300 text-slate-600"
                     }`}
                   >
-                    <span className="block text-xl mb-1">🎓</span>
                     <span className="block text-sm font-medium">Candidat</span>
                   </div>
-                  <div 
-                    onClick={() => setFormData((prev) => ({ ...prev, role: "RECRUITER" }))}
+                  <div
+                    onClick={() =>
+                      setFormData((prev) => ({ ...prev, role: "RECRUITER" }))
+                    }
                     className={`cursor-pointer rounded-lg border-2 p-3 text-center transition-all ${
-                      formData.role === "RECRUITER" 
-                        ? "border-blue-600 bg-blue-50 text-blue-700" 
+                      formData.role === "RECRUITER"
+                        ? "border-blue-600 bg-blue-50 text-blue-700"
                         : "border-slate-200 hover:border-slate-300 text-slate-600"
                     }`}
                   >
-                    <span className="block text-xl mb-1">🏢</span>
                     <span className="block text-sm font-medium">Recruteur</span>
                   </div>
                 </div>
@@ -174,7 +205,7 @@ export default function RegisterPage() {
                     />
                   </div>
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="lastname">Nom *</Label>
                   <Input
@@ -210,7 +241,12 @@ export default function RegisterPage() {
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="phone">Téléphone <span className="text-slate-400 font-normal">(Optionnel)</span></Label>
+                  <Label htmlFor="phone">
+                    Téléphone{" "}
+                    <span className="text-slate-400 font-normal">
+                      (Optionnel)
+                    </span>
+                  </Label>
                 </div>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -249,13 +285,21 @@ export default function RegisterPage() {
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
                   </button>
                 </div>
               </div>
 
               <div className="pt-2">
-                <Button type="submit" className="w-full h-11" disabled={loading}>
+                <Button
+                  type="submit"
+                  className="w-full h-11"
+                  disabled={loading}
+                >
                   {loading ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -266,7 +310,8 @@ export default function RegisterPage() {
                   )}
                 </Button>
                 <p className="mt-4 text-xs text-center text-slate-500">
-                  En créant un compte, vous acceptez nos conditions d'utilisation et notre politique de confidentialité.
+                  En créant un compte, vous acceptez nos conditions
+                  d'utilisation et notre politique de confidentialité.
                 </p>
               </div>
             </form>

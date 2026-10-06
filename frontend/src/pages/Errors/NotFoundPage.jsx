@@ -1,7 +1,12 @@
 import { Link } from "react-router-dom";
 import { SearchX, ArrowLeft, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "@/components/ui/card";
 
 export default function NotFoundPage() {
   return (
@@ -11,12 +16,17 @@ export default function NotFoundPage() {
           <div className="mx-auto w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mb-4">
             <SearchX className="w-10 h-10 text-blue-600" />
           </div>
-          <h1 className="text-4xl font-extrabold text-slate-900 tracking-tight">404</h1>
-          <h2 className="text-xl font-semibold text-slate-800 mt-2">Page introuvable</h2>
+          <h1 className="text-4xl font-extrabold text-slate-900 tracking-tight">
+            404
+          </h1>
+          <h2 className="text-xl font-semibold text-slate-800 mt-2">
+            Page introuvable
+          </h2>
         </CardHeader>
         <CardContent>
           <p className="text-slate-500 mt-2">
-            La page que vous recherchez semble avoir été déplacée, supprimée ou n'a jamais existé.
+            La page que vous recherchez semble avoir été déplacée, supprimée ou
+            n'a jamais existé.
           </p>
         </CardContent>
         <CardFooter className="flex flex-col gap-3 pb-10">

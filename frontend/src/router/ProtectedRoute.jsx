@@ -20,7 +20,14 @@ export default function ProtectedRoute({ allowedRoles }) {
   // Attendre que le token soit vérifié avant de rediriger
   if (loading) {
     return (
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh" }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          minHeight: "100vh",
+        }}
+      >
         <p style={{ color: "#64748b" }}>Vérification des droits d'accès...</p>
       </div>
     );
