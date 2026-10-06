@@ -13,7 +13,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { adminApi } from "../../api/adminApi";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -56,6 +57,25 @@ export default function AdminPage() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("overview");
 
+  const [users, setUsers] = useState([]);
+  const [companies, setCompanies] = useState([]);
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const [studentsData, recruitersData] = await Promise.all([
+          adminApi.getStudents(),
+          adminApi.getRecruiters(),
+        ]);
+        setUsers(studentsData);
+        setCompanies(recruitersData);
+      } catch (error) {
+        console.error("Erreur lors de la récupération des données", error);
+      }
+    }
+    fetchData();
+  }, []);
+
   const handleLogout = () => {
     logout();
     navigate("/login");
@@ -92,82 +112,6 @@ export default function AdminPage() {
     },
   ];
 
-  // Données mockées pour la démo
-  const mockUsers = [
-    {
-      id: 1,
-      name: "Jean Dupont",
-      email: "jean@example.com",
-      date: "02/10/2026",
-      status: "Actif",
-    },
-    {
-      id: 2,
-      name: "Alice Martin",
-      email: "alice@example.com",
-      date: "01/10/2026",
-      status: "Actif",
-    },
-    {
-      id: 3,
-      name: "Lucas Bernard",
-      email: "lucas@example.com",
-      date: "28/09/2026",
-      status: "Inactif",
-    },
-    {
-      id: 4,
-      name: "Emma Petit",
-      email: "emma@example.com",
-      date: "25/09/2026",
-      status: "Actif",
-    },
-    {
-      id: 5,
-      name: "Thomas Leroy",
-      email: "thomas@example.com",
-      date: "20/09/2026",
-      status: "Banni",
-    },
-  ];
-
-  const mockCompanies = [
-    {
-      id: 1,
-      name: "Tech Corp",
-      email: "contact@techcorp.com",
-      offers: 12,
-      status: "Vérifié",
-    },
-    {
-      id: 2,
-      name: "Innovate Ltd",
-      email: "hr@innovateltd.fr",
-      offers: 5,
-      status: "En attente",
-    },
-    {
-      id: 3,
-      name: "WebSolutions",
-      email: "jobs@websolutions.com",
-      offers: 3,
-      status: "Vérifié",
-    },
-    {
-      id: 4,
-      name: "DataSystems",
-      email: "recrutement@datasys.io",
-      offers: 8,
-      status: "Vérifié",
-    },
-    {
-      id: 5,
-      name: "Startup XYZ",
-      email: "hello@startupxyz.com",
-      offers: 0,
-      status: "Rejeté",
-    },
-  ];
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -333,9 +277,9 @@ export default function AdminPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {mockUsers.map((u) => (
+                    {users.map((u) => (
                       <TableRow key={u.id}>
-                        <TableCell className="font-medium">{u.name}</TableCell>
+                        <TableCell className="font-medium">{u.firstname} {u.lastname}</TableCell>
                         <TableCell className="text-slate-500">
                           {u.email}
                         </TableCell>
@@ -445,9 +389,9 @@ export default function AdminPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {mockCompanies.map((c) => (
+                    {companies.map((c) => (
                       <TableRow key={c.id}>
-                        <TableCell className="font-medium">{c.name}</TableCell>
+                        <TableCell className="font-medium">{c.firstname} {c.lastname}</TableCell>
                         <TableCell className="text-slate-500">
                           {c.email}
                         </TableCell>
