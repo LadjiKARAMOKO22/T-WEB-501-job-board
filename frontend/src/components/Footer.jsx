@@ -1,11 +1,17 @@
-import { Briefcase } from 'lucide-react'
+import { Briefcase } from "lucide-react";
 
 // Les colonnes de liens du bas de page
 const cols = [
-  { title: 'Candidats', items: ['Offres d’emploi', 'Alternance', 'Stages', 'Créer un compte'] },
-  { title: 'Recruteurs', items: ['Publier une offre', 'Espace recruteur', 'Tarifs'] },
-  { title: 'JobBoard', items: ['À propos', 'Contact', 'Mentions légales'] },
-]
+  {
+    title: "Candidats",
+    items: ["Offres d’emploi", "Alternance", "Stages", "Créer un compte"],
+  },
+  {
+    title: "Recruteurs",
+    items: ["Publier une offre", "Espace recruteur", "Tarifs"],
+  },
+  { title: "JobBoard", items: ["À propos", "Contact", "Mentions légales"] },
+];
 
 export default function Footer() {
   return (
@@ -16,7 +22,9 @@ export default function Footer() {
           <p className="flex items-center gap-2 text-lg font-extrabold text-white">
             <Briefcase size={20} className="text-accent" /> JobBoard
           </p>
-          <p className="mt-3 text-sm">Projet Epitech T-WEB-501 – Code your way to your next job.</p>
+          <p className="mt-3 text-sm">
+            Projet Epitech T-WEB-501 – Code your way to your next job.
+          </p>
         </div>
 
         {/* Une colonne par élément du tableau "cols" */}
@@ -25,7 +33,11 @@ export default function Footer() {
             <p className="mb-3 font-semibold text-white">{c.title}</p>
             <ul className="space-y-2 text-sm">
               {c.items.map((i) => (
-                <li key={i}><a href="#" className="hover:text-white">{i}</a></li>
+                <li key={i}>
+                  <a href="#" className="hover:text-white">
+                    {i}
+                  </a>
+                </li>
               ))}
             </ul>
           </div>
@@ -36,5 +48,5 @@ export default function Footer() {
         © {new Date().getFullYear()} JobBoard
       </p>
     </footer>
-  )
+  );
 }

@@ -1,40 +1,52 @@
-import { useEffect, useState } from 'react'
-import { Server, Cloud, Code, Headphones, Network, ShieldCheck, ArrowRight, Loader2 } from 'lucide-react'
-import SearchHero from '../../components/SearchHero'
-import JobCard from '../../components/JobCard'
-import Footer from '../../components/Footer'
-import { getOffers } from '../../api/offers'
+import { useEffect, useState } from "react";
+import {
+  Server,
+  Cloud,
+  Code,
+  Headphones,
+  Network,
+  ShieldCheck,
+  ArrowRight,
+  Loader2,
+} from "lucide-react";
+import SearchHero from "../../components/SearchHero";
+import JobCard from "../../components/JobCard";
+import Footer from "../../components/Footer";
+import { getOffers } from "../../api/offers";
 
 // Les métiers de la section "Explorez par métier"
 const categories = [
-  { label: 'Systèmes', q: 'système', icon: Server },
-  { label: 'Cloud', q: 'cloud', icon: Cloud },
-  { label: 'Développement', q: 'développeur', icon: Code },
-  { label: 'Support IT', q: 'support', icon: Headphones },
-  { label: 'Réseaux', q: 'réseau', icon: Network },
-  { label: 'DevOps', q: 'devops', icon: ShieldCheck },
-]
+  { label: "Systèmes", q: "système", icon: Server },
+  { label: "Cloud", q: "cloud", icon: Cloud },
+  { label: "Développement", q: "développeur", icon: Code },
+  { label: "Support IT", q: "support", icon: Headphones },
+  { label: "Réseaux", q: "réseau", icon: Network },
+  { label: "DevOps", q: "devops", icon: ShieldCheck },
+];
 
 export default function Home() {
-  const [filters, setFilters] = useState({ q: '', city: '', contract: '' })
-  const [offers, setOffers] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [fromApi, setFromApi] = useState(true)
+  const [filters, setFilters] = useState({ q: "", city: "", contract: "" });
+  const [offers, setOffers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [fromApi, setFromApi] = useState(true);
 
   // Recharge les offres à chaque changement de filtre
   useEffect(() => {
-    let ignore = false
-    setLoading(true)
+    let ignore = false;
+    setLoading(true);
     getOffers(filters).then((res) => {
-      if (ignore) return
-      setOffers(res.offers)
-      setFromApi(res.fromApi)
-      setLoading(false)
-    })
-    return () => { ignore = true }
-  }, [filters])
+      if (ignore) return;
+      setOffers(res.offers);
+      setFromApi(res.fromApi);
+      setLoading(false);
+    });
+    return () => {
+      ignore = true;
+    };
+  }, [filters]);
 
-  const scrollToOffers = () => document.getElementById('offres')?.scrollIntoView({ behavior: 'smooth' })
+  const scrollToOffers = () =>
+    document.getElementById("offres")?.scrollIntoView({ behavior: "smooth" });
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
@@ -42,15 +54,24 @@ export default function Home() {
       <SearchHero
         contract={filters.contract}
         onContractChange={(contract) => setFilters({ ...filters, contract })}
-        onSearch={({ q, city }) => { setFilters({ ...filters, q, city }); scrollToOffers() }}
+        onSearch={({ q, city }) => {
+          setFilters({ ...filters, q, city });
+          scrollToOffers();
+        }}
       />
 
       {/* 3. Chiffres clés */}
       <section className="border-b border-slate-200 bg-white">
         <div className="mx-auto grid max-w-5xl grid-cols-3 gap-4 px-4 py-6 text-center">
-          {[['+500', 'offres actives'], ['+120', 'entreprises'], ['24h', 'pour une réponse']].map(([n, t]) => (
+          {[
+            ["+500", "offres actives"],
+            ["+120", "entreprises"],
+            ["24h", "pour une réponse"],
+          ].map(([n, t]) => (
             <div key={t}>
-              <p className="text-2xl font-extrabold text-brand md:text-3xl">{n}</p>
+              <p className="text-2xl font-extrabold text-brand md:text-3xl">
+                {n}
+              </p>
               <p className="text-sm text-slate-500">{t}</p>
             </div>
           ))}
@@ -58,14 +79,24 @@ export default function Home() {
       </section>
 
       {/* 4. Liste des offres */}
-      <main id="offres" className="mx-auto w-full max-w-5xl flex-1 scroll-mt-20 px-4 py-12">
+      <main
+        id="offres"
+        className="mx-auto w-full max-w-5xl flex-1 scroll-mt-20 px-4 py-12"
+      >
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-extrabold text-slate-900">Dernières offres</h2>
-            <p className="text-slate-500">{loading ? 'Recherche…' : `${offers.length} offre(s) trouvée(s)`}</p>
+            <h2 className="text-2xl font-extrabold text-slate-900">
+              Dernières offres
+            </h2>
+            <p className="text-slate-500">
+              {loading ? "Recherche…" : `${offers.length} offre(s) trouvée(s)`}
+            </p>
           </div>
           {(filters.q || filters.city || filters.contract) && (
-            <button onClick={() => setFilters({ q: '', city: '', contract: '' })} className="text-sm font-semibold text-brand hover:underline">
+            <button
+              onClick={() => setFilters({ q: "", city: "", contract: "" })}
+              className="text-sm font-semibold text-brand hover:underline"
+            >
               Réinitialiser les filtres
             </button>
           )}
@@ -73,7 +104,8 @@ export default function Home() {
 
         {!fromApi && (
           <p className="mb-4 rounded-lg bg-amber-50 px-4 py-2 text-sm text-amber-700">
-            Mode démo : l’API ne répond pas, des offres d’exemple sont affichées.
+            Mode démo : l’API ne répond pas, des offres d’exemple sont
+            affichées.
           </p>
         )}
 
@@ -82,10 +114,14 @@ export default function Home() {
             <Loader2 className="animate-spin" /> Chargement des offres…
           </p>
         ) : offers.length === 0 ? (
-          <p className="rounded-2xl bg-white py-16 text-center text-slate-500">Aucune offre ne correspond à votre recherche.</p>
+          <p className="rounded-2xl bg-white py-16 text-center text-slate-500">
+            Aucune offre ne correspond à votre recherche.
+          </p>
         ) : (
           <div className="space-y-4">
-            {offers.map((o) => <JobCard key={o.id} offer={o} />)}
+            {offers.map((o) => (
+              <JobCard key={o.id} offer={o} />
+            ))}
           </div>
         )}
       </main>
@@ -93,12 +129,17 @@ export default function Home() {
       {/* 5. Recherche par métier */}
       <section id="metiers" className="bg-white py-14">
         <div className="mx-auto max-w-5xl px-4">
-          <h2 className="text-center text-2xl font-extrabold text-slate-900">Explorez par métier</h2>
+          <h2 className="text-center text-2xl font-extrabold text-slate-900">
+            Explorez par métier
+          </h2>
           <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3">
             {categories.map(({ label, q, icon: Icon }) => (
               <button
                 key={label}
-                onClick={() => { setFilters({ ...filters, q }); scrollToOffers() }}
+                onClick={() => {
+                  setFilters({ ...filters, q });
+                  scrollToOffers();
+                }}
                 className="group flex items-center gap-4 rounded-2xl border border-slate-200 p-5 text-left transition hover:border-brand hover:bg-brand-light"
               >
                 <span className="grid h-12 w-12 place-items-center rounded-xl bg-brand-light text-brand group-hover:bg-brand group-hover:text-white">
@@ -115,10 +156,17 @@ export default function Home() {
       <section className="mx-auto w-full max-w-5xl px-4 py-14">
         <div className="flex flex-col items-center justify-between gap-6 rounded-3xl bg-brand-dark px-8 py-10 text-center md:flex-row md:text-left">
           <div>
-            <h2 className="text-2xl font-extrabold text-white">Vous recrutez ?</h2>
-            <p className="mt-2 text-indigo-200">Publiez votre offre et recevez des candidatures qualifiées.</p>
+            <h2 className="text-2xl font-extrabold text-white">
+              Vous recrutez ?
+            </h2>
+            <p className="mt-2 text-indigo-200">
+              Publiez votre offre et recevez des candidatures qualifiées.
+            </p>
           </div>
-          <a href="/register" className="flex items-center gap-2 rounded-full bg-highlight px-6 py-3 font-bold text-slate-900 hover:brightness-95">
+          <a
+            href="/register"
+            className="flex items-center gap-2 rounded-full bg-highlight px-6 py-3 font-bold text-slate-900 hover:brightness-95"
+          >
             Publier une offre <ArrowRight size={18} />
           </a>
         </div>
@@ -127,5 +175,5 @@ export default function Home() {
       {/* 7. Bas de page */}
       <Footer />
     </div>
-  )
+  );
 }

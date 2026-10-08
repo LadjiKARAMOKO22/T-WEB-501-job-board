@@ -104,7 +104,6 @@ export default function AdminPage() {
     },
   ];
 
-
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       {/* Navbar / Header */}
@@ -271,7 +270,9 @@ export default function AdminPage() {
                   <TableBody>
                     {users.map((u) => (
                       <TableRow key={u.id}>
-                        <TableCell className="font-medium">{u.firstname} {u.lastname}</TableCell>
+                        <TableCell className="font-medium">
+                          {u.firstname} {u.lastname}
+                        </TableCell>
                         <TableCell className="text-slate-500">
                           {u.email}
                         </TableCell>
@@ -383,7 +384,9 @@ export default function AdminPage() {
                   <TableBody>
                     {companies.map((c) => (
                       <TableRow key={c.id}>
-                        <TableCell className="font-medium">{c.firstname} {c.lastname}</TableCell>
+                        <TableCell className="font-medium">
+                          {c.firstname} {c.lastname}
+                        </TableCell>
                         <TableCell className="text-slate-500">
                           {c.email}
                         </TableCell>
