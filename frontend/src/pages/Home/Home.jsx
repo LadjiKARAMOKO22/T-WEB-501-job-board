@@ -33,7 +33,6 @@ export default function Home() {
   // Recharge les offres à chaque changement de filtre
   useEffect(() => {
     let ignore = false;
-    setLoading(true);
     getOffers(filters).then((res) => {
       if (ignore) return;
       setOffers(res.offers);
@@ -53,8 +52,12 @@ export default function Home() {
       {/* 2. Bandeau + barre de recherche */}
       <SearchHero
         contract={filters.contract}
-        onContractChange={(contract) => setFilters({ ...filters, contract })}
+        onContractChange={(contract) => {
+          setLoading(true);
+          setFilters({ ...filters, contract });
+        }}
         onSearch={({ q, city }) => {
+          setLoading(true);
           setFilters({ ...filters, q, city });
           scrollToOffers();
         }}
@@ -94,7 +97,10 @@ export default function Home() {
           </div>
           {(filters.q || filters.city || filters.contract) && (
             <button
-              onClick={() => setFilters({ q: "", city: "", contract: "" })}
+              onClick={() => {
+                setLoading(true);
+                setFilters({ q: "", city: "", contract: "" });
+              }}
               className="text-sm font-semibold text-brand hover:underline"
             >
               Réinitialiser les filtres
@@ -137,6 +143,7 @@ export default function Home() {
               <button
                 key={label}
                 onClick={() => {
+                  setLoading(true);
                   setFilters({ ...filters, q });
                   scrollToOffers();
                 }}
