@@ -1,6 +1,6 @@
-import { Link } from "react-router-dom";
-import { Briefcase, ShieldCheck, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Briefcase, LogOut, ShieldCheck } from "lucide-react";
+import { Link } from "react-router-dom";
 
 interface AdminHeaderProps {
   user: any;
@@ -10,7 +10,10 @@ interface AdminHeaderProps {
 export function AdminHeader({ user, onLogout }: AdminHeaderProps) {
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-white px-4 md:px-6 shadow-sm">
-      <Link to="/" className="flex items-center gap-2 font-bold text-xl text-blue-600">
+      <Link
+        to="/"
+        className="flex items-center gap-2 font-bold text-xl text-blue-600"
+      >
         <Briefcase className="w-6 h-6" />
         <span className="hidden md:inline">JobBoard</span>
       </Link>
@@ -22,10 +25,16 @@ export function AdminHeader({ user, onLogout }: AdminHeaderProps) {
 
       <div className="ml-auto flex items-center gap-4">
         <div className="hidden md:flex flex-col text-right">
-          <span className="text-sm font-medium text-slate-900">{user?.firstname} {user?.lastname}</span>
-          <span className="text-xs font-semibold text-indigo-600 uppercase tracking-wider">Admin</span>
+          <span className="text-sm font-medium text-slate-900">
+            {user?.firstname} {user?.lastname}
+          </span>
         </div>
-        <Button variant="ghost" size="sm" onClick={onLogout} className="text-slate-500 hover:text-red-600">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onLogout}
+          className="text-slate-500 hover:text-red-600"
+        >
           <LogOut className="w-4 h-4 mr-2 hidden sm:inline" />
           Déconnexion
         </Button>

@@ -132,10 +132,25 @@ export default function AdminPage() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="bg-white border shadow-sm p-1">
-            <TabsTrigger value="overview" className="data-[state=active]:bg-slate-100 data-[state=active]:text-blue-700">Vue d'ensemble</TabsTrigger>
-            <TabsTrigger value="users" className="data-[state=active]:bg-slate-100 data-[state=active]:text-blue-700">Candidats</TabsTrigger>
-            <TabsTrigger value="companies" className="data-[state=active]:bg-slate-100 data-[state=active]:text-blue-700">Entreprises</TabsTrigger>
+          <TabsList className="w-full flex justify-start! border-b border-slate-200 bg-transparent! p-0 h-auto rounded-none mb-6 gap-2">
+            <TabsTrigger 
+              value="overview" 
+              className="flex-none! rounded-none! border-0! border-b-2! border-transparent px-4 py-3 font-medium text-slate-500 hover:text-slate-900 data-active:border-black data-active:text-black data-active:shadow-none! data-active:bg-transparent!"
+            >
+              Vue d'ensemble
+            </TabsTrigger>
+            <TabsTrigger 
+              value="users" 
+              className="flex-none! rounded-none! border-0! border-b-2! border-transparent px-4 py-3 font-medium text-slate-500 hover:text-slate-900 data-active:border-black data-active:text-black data-active:shadow-none! data-active:bg-transparent!"
+            >
+              Candidats
+            </TabsTrigger>
+            <TabsTrigger 
+              value="companies" 
+              className="flex-none! rounded-none! border-0! border-b-2! border-transparent px-4 py-3 font-medium text-slate-500 hover:text-slate-900 data-active:border-black data-active:text-black data-active:shadow-none! data-active:bg-transparent!"
+            >
+              Entreprises
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-8">
