@@ -16,6 +16,8 @@ export interface User {
   lastname: string;
   email: string;
   phone?: string;
+  address?: string;
+  profile_picture?: string;
   role: UserRole;
 }
 
@@ -47,6 +49,7 @@ export interface AuthContextValue {
   loading: boolean;
   login: (credentials: LoginCredentials) => Promise<AuthResponse>;
   register: (userData: RegisterData) => Promise<AuthResponse>;
+  updateUser: (user: User) => void;
   logout: () => void;
 }
 

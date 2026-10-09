@@ -7,6 +7,8 @@ const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const offerRoutes = require("./routes/offerRoutes");
 const applicationRoutes = require("./routes/applicationRoutes");
+const userRoutes = require("./routes/userRoutes");
+const path = require("path");
 
 dotenv.config();
 
@@ -22,6 +24,10 @@ app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/offers", offerRoutes);
 app.use("/api/applications", applicationRoutes);
+app.use("/api/users", userRoutes);
+
+// Static files
+app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 
 // Route test de santé & connexion DB
 app.get("/api/health", async (req, res) => {

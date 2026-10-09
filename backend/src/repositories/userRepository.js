@@ -42,10 +42,37 @@ async function findUsersByRole(role) {
   return rows;
 }
 
+async function updateUser(id, updateData) {
+  const fields = [];
+  const values = [];
+
+  for (const [key, value] of Object.entries(updateData)) {
+    if (value !== undefined) {
+      fields.push(`${key} = ?`);
+      values.push(value);
+    }
+  }
+
+  if (fields.length === 0) return false;
+
+  values.push(id);
+  
+  const query = `UPDATE User SET ${fields.join(", ")} WHERE id = ?`;
+  const [result] = await db.query(query, values);
+  return result.affectedRows > 0;
+}
+
+async function deleteUser(id) {
+  const [result] = await db.query("DELETE FROM User WHERE id = ?", [id]);
+  return result.affectedRows > 0;
+}
+
 module.exports = {
   findUserByEmail,
   checkEmailExists,
   createUser,
   findUserById,
   findUsersByRole,
+  updateUser,
+  deleteUser,
 };
