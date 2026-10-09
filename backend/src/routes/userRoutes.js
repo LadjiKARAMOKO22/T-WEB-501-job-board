@@ -34,6 +34,7 @@ const upload = multer({
 
 router.get("/profile", authMiddleware, userController.getProfile);
 router.put("/profile", authMiddleware, upload.single("profile_picture"), userController.updateProfile);
+router.put("/profile/password", authMiddleware, userController.updatePassword);
 router.delete("/profile", authMiddleware, userController.deleteAccount);
 
 module.exports = router;

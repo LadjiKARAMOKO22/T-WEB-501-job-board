@@ -28,6 +28,11 @@ async function findUserById(id) {
   return rows[0] || null;
 }
 
+async function findUserPasswordById(id) {
+  const [rows] = await db.query("SELECT password FROM User WHERE id = ?", [id]);
+  return rows[0] || null;
+}
+
 async function findUsersByRole(role) {
   const statusMap = {
     'STUDENT': 'Actif',
@@ -72,6 +77,7 @@ module.exports = {
   checkEmailExists,
   createUser,
   findUserById,
+  findUserPasswordById,
   findUsersByRole,
   updateUser,
   deleteUser,

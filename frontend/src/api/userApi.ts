@@ -15,6 +15,11 @@ export const userApi = {
     return response.data;
   },
   
+  updatePassword: async (data: { currentPassword: string; newPassword: string }) => {
+    const response = await axiosClient.put("/users/profile/password", data);
+    return response.data;
+  },
+  
   deleteAccount: async () => {
     const response = await axiosClient.delete("/users/profile");
     return response.data;
