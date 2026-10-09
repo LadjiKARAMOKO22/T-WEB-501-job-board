@@ -51,8 +51,29 @@ async function deleteAccount(req, res) {
   }
 }
 
+async function updatePassword(req, res) {
+  try {
+    const userId = req.user.id;
+    const { currentPassword, newPassword } = req.body;
+    
+    if (!currentPassword || !newPassword) {
+        return res.status(400).json({ message: "Les champs mot de passe actuel et nouveau mot de passe sont requis" });
+    }
+    
+    if (newPassword.length < 6) {
+        return res.status(400).json({ message: "Le nouveau mot de passe doit contenir au moins 6 caractères" });
+    }
+
+    await userService.updateUserPassword(userId, currentPassword, newPassword);
+    res.json({ message: "Mot de passe mis à jour avec succès" });
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+}
+
 module.exports = {
   getProfile,
   updateProfile,
-  deleteAccount
+  deleteAccount,
+  updatePassword
 };
