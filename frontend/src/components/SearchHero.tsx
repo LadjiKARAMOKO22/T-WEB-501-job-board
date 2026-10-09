@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ChangeEvent, type SyntheticEvent, useState } from "react";
 import { Search, MapPin } from "lucide-react";
 
 // ici on a les types de contrat (mêmes valeurs que dans la base : CDI, CDD, ALT, STAGE)
@@ -8,13 +8,19 @@ export const CONTRACTS = [
   { value: "CDD", label: "CDD" },
   { value: "ALT", label: "Alternance" },
   { value: "STAGE", label: "Stage" },
-];
+] as const;
 
-export default function SearchHero({ onSearch, contract, onContractChange }) {
+interface SearchHeroProps {
+  onSearch: (params: { q: string; city: string }) => void;
+  contract: string;
+  onContractChange: (contract: string) => void;
+}
+
+export default function SearchHero({ onSearch, contract, onContractChange }: SearchHeroProps) {
   const [q, setQ] = useState(""); // texte du champ "Quoi ?"
   const [city, setCity] = useState(""); // texte du champ "Où ?"
 
-  const submit = (e) => {
+  const submit = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault(); // empêche le rechargement de la page
     onSearch({ q, city }); // envoie la recherche à la page parente (Home)
   };
@@ -30,7 +36,7 @@ export default function SearchHero({ onSearch, contract, onContractChange }) {
           Trouvez le job qui vous <span className="text-accent">ressemble</span>
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-indigo-100 md:text-lg">
-          CDI, CDD, alternance ou stage : des centaines d’offres réunies au même
+          CDI, CDD, alternance ou stage : des centaines d'offres réunies au même
           endroit.
         </p>
 
@@ -43,7 +49,7 @@ export default function SearchHero({ onSearch, contract, onContractChange }) {
             <Search className="shrink-0 text-brand" size={20} />
             <input
               value={q}
-              onChange={(e) => setQ(e.target.value)}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setQ(e.target.value)}
               placeholder="Métier, mot-clé, entreprise…"
               className="w-full bg-transparent outline-none placeholder:text-slate-400"
             />
@@ -55,7 +61,7 @@ export default function SearchHero({ onSearch, contract, onContractChange }) {
             <MapPin className="shrink-0 text-brand" size={20} />
             <input
               value={city}
-              onChange={(e) => setCity(e.target.value)}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setCity(e.target.value)}
               placeholder="Ville, département…"
               className="w-full bg-transparent outline-none placeholder:text-slate-400"
             />

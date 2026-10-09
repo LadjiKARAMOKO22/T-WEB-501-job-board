@@ -2,7 +2,7 @@ import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { cva } from "class-variance-authority";
 import { cn } from "cn";
 
-function Tabs({ className, orientation = "horizontal", ...props }) {
+function Tabs({ className, orientation = "horizontal", ...props }: any) {
   return (
     <TabsPrimitive.Root
       data-slot="tabs"
@@ -31,7 +31,7 @@ const tabsListVariants = cva(
   },
 );
 
-function TabsList({ className, variant = "default", ...props }) {
+function TabsList({ className, variant = "default", ...props }: any) {
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
@@ -42,7 +42,7 @@ function TabsList({ className, variant = "default", ...props }) {
   );
 }
 
-function TabsTrigger({ className, ...props }) {
+function TabsTrigger({ className, ...props }: any) {
   return (
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
@@ -58,7 +58,7 @@ function TabsTrigger({ className, ...props }) {
   );
 }
 
-function TabsContent({ className, ...props }) {
+function TabsContent({ className, ...props }: any) {
   return (
     <TabsPrimitive.Panel
       data-slot="tabs-content"

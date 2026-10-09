@@ -11,24 +11,29 @@ import {
 } from "lucide-react";
 import { getOfferById } from "../api/offers";
 import ApplyForm from "./ApplyForm";
+import type { Offer, ContractType } from "../types";
 
 // Couleur du badge selon le type de contrat (valeurs de la colonne contract_type)
-const contractStyle = {
+const contractStyle: Record<ContractType, string> = {
   CDI: "bg-emerald-100 text-emerald-700",
   CDD: "bg-sky-100 text-sky-700",
   ALT: "bg-violet-100 text-violet-700",
   STAGE: "bg-amber-100 text-amber-700",
 };
-const contractLabel = {
+const contractLabel: Record<ContractType, string> = {
   CDI: "CDI",
   CDD: "CDD",
   ALT: "Alternance",
   STAGE: "Stage",
 };
 
-export default function JobCard({ offer }) {
-  const [panel, setPanel] = useState(null); // null | 'details' | 'apply'
-  const [details, setDetails] = useState(null); // détail complet récupéré depuis l'API
+interface JobCardProps {
+  offer: Offer;
+}
+
+export default function JobCard({ offer }: JobCardProps) {
+  const [panel, setPanel] = useState<"details" | "apply" | null>(null);
+  const [details, setDetails] = useState<Offer | null>(null); // détail complet récupéré depuis l'API
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false); // cœur "favori"
 
@@ -38,7 +43,8 @@ export default function JobCard({ offer }) {
     setPanel("details");
     if (!details) {
       setLoading(true);
-      setDetails(await getOfferById(offer.id));
+      const result = await getOfferById(offer.id);
+      setDetails(result ?? null);
       setLoading(false);
     }
   };

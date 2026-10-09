@@ -1,0 +1,133 @@
+// ──────────────────────────────────────────────────
+// Types partagés du frontend
+// ──────────────────────────────────────────────────
+
+/** Types de contrat reconnus par la plateforme */
+export type ContractType = "CDI" | "CDD" | "ALT" | "STAGE";
+
+/** Rôles utilisateur */
+export type UserRole = "STUDENT" | "RECRUITER" | "ADMIN";
+
+// ── Utilisateur ──────────────────────────────────
+
+export interface User {
+  id: number;
+  firstname: string;
+  lastname: string;
+  email: string;
+  phone?: string;
+  role: UserRole;
+}
+
+// ── Authentification ─────────────────────────────
+
+export interface LoginCredentials {
+  email: string;
+  password: string;
+}
+
+export interface RegisterData {
+  firstname: string;
+  lastname: string;
+  email: string;
+  password: string;
+  phone?: string;
+  role: UserRole;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: User;
+}
+
+export interface AuthContextValue {
+  user: User | null;
+  token: string | null;
+  isAuthenticated: boolean;
+  loading: boolean;
+  login: (credentials: LoginCredentials) => Promise<AuthResponse>;
+  register: (userData: RegisterData) => Promise<AuthResponse>;
+  logout: () => void;
+}
+
+// ── Offres ───────────────────────────────────────
+
+/** Ligne brute renvoyée par l'API (noms snake_case) */
+export interface OfferRow {
+  id?: number;
+  offer_id?: number;
+  title: string;
+  company_name?: string;
+  structure_name?: string;
+  company?: string;
+  logo?: string | null;
+  city: string;
+  contract_type?: ContractType;
+  contractType?: ContractType;
+  salary?: string;
+  short_description?: string;
+  shortDescription?: string;
+  description: string;
+  working_time?: string;
+  workingTime?: string;
+  created_at?: string;
+  createdAt?: string;
+}
+
+/** Offre normalisée utilisée côté front */
+export interface Offer {
+  id: number;
+  title: string;
+  company: string;
+  logo: string | null;
+  city: string;
+  contractType: ContractType;
+  salary: string;
+  shortDescription: string;
+  description: string;
+  workingTime: string;
+  createdAt: string;
+}
+
+/** Paramètres de recherche d'offres */
+export interface OfferFilters {
+  q?: string;
+  city?: string;
+  contract?: string;
+}
+
+/** Résultat renvoyé par getOffers */
+export interface GetOffersResult {
+  offers: Offer[];
+  fromApi: boolean;
+}
+
+/** Payload pour postuler à une offre */
+export interface ApplicationPayload {
+  offer_id: string | number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string;
+  message?: string;
+}
+
+// ── Admin ────────────────────────────────────────
+
+export interface AdminUser {
+  id: number;
+  firstname: string;
+  lastname: string;
+  email: string;
+  date?: string;
+  status?: string;
+}
+
+export interface AdminCompany {
+  id: number;
+  firstname: string;
+  lastname: string;
+  email: string;
+  offers?: number;
+  status?: string;
+}

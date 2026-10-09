@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-
+import type { UserRole } from "../types";
 /**
  * ProtectedRoute — Composant de protection des routes
  *
@@ -14,7 +14,12 @@ import { useAuth } from "../context/AuthContext";
  *  - Connecté mais mauvais rôle → redirige vers /unauthorized (403)
  *  - OK → affiche la route enfant avec <Outlet />
  */
-export default function ProtectedRoute({ allowedRoles }) {
+
+interface ProtectedRouteProps {
+  allowedRoles?: UserRole[];
+}
+
+export default function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
   const { isAuthenticated, user, loading } = useAuth();
 
   // Attendre que le token soit vérifié avant de rediriger
@@ -39,7 +44,7 @@ export default function ProtectedRoute({ allowedRoles }) {
   }
 
   // Connecté mais rôle insuffisant → page 403
-  if (allowedRoles && !allowedRoles.includes(user?.role)) {
+  if (allowedRoles && !allowedRoles.includes(user!.role)) {
     return <Navigate to="/unauthorized" replace />;
   }
 

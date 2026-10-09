@@ -10,9 +10,10 @@ import {
   Lock,
   Mail,
 } from "lucide-react";
-import { useState } from "react";
+import { type ChangeEvent, type SyntheticEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { AxiosError } from "axios";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -26,13 +27,13 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  const handleChange = (e) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errorMessage) setErrorMessage("");
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage("");
 
@@ -48,9 +49,10 @@ export default function LoginPage() {
         password: formData.password,
       });
       navigate("/");
-    } catch (error) {
+    } catch (error: unknown) {
+      const axiosErr = error as AxiosError<{ message?: string }>;
       const message =
-        error.response?.data?.message ||
+        axiosErr.response?.data?.message ||
         "Impossible de se connecter. Vérifiez vos identifiants ou réessayez plus tard.";
       setErrorMessage(message);
     } finally {

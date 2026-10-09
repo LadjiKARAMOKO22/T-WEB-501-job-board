@@ -3,7 +3,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { cn } from "cn";
 import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
 
-function Breadcrumb({ className, ...props }) {
+function Breadcrumb({ className, ...props }: any) {
   return (
     <nav
       aria-label="breadcrumb"
@@ -14,7 +14,7 @@ function Breadcrumb({ className, ...props }) {
   );
 }
 
-function BreadcrumbList({ className, ...props }) {
+function BreadcrumbList({ className, ...props }: any) {
   return (
     <ol
       data-slot="breadcrumb-list"
@@ -27,7 +27,7 @@ function BreadcrumbList({ className, ...props }) {
   );
 }
 
-function BreadcrumbItem({ className, ...props }) {
+function BreadcrumbItem({ className, ...props }: any) {
   return (
     <li
       data-slot="breadcrumb-item"
@@ -37,7 +37,7 @@ function BreadcrumbItem({ className, ...props }) {
   );
 }
 
-function BreadcrumbLink({ className, render, ...props }) {
+function BreadcrumbLink({ className, render, ...props }: any) {
   return useRender({
     defaultTagName: "a",
     props: mergeProps(
@@ -53,7 +53,7 @@ function BreadcrumbLink({ className, render, ...props }) {
   });
 }
 
-function BreadcrumbPage({ className, ...props }) {
+function BreadcrumbPage({ className, ...props }: any) {
   return (
     <span
       data-slot="breadcrumb-page"
@@ -66,7 +66,7 @@ function BreadcrumbPage({ className, ...props }) {
   );
 }
 
-function BreadcrumbSeparator({ children, className, ...props }) {
+function BreadcrumbSeparator({ children, className, ...props }: any) {
   return (
     <li
       data-slot="breadcrumb-separator"
@@ -80,7 +80,7 @@ function BreadcrumbSeparator({ children, className, ...props }) {
   );
 }
 
-function BreadcrumbEllipsis({ className, ...props }) {
+function BreadcrumbEllipsis({ className, ...props }: any) {
   return (
     <span
       data-slot="breadcrumb-ellipsis"

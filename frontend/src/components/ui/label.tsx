@@ -1,6 +1,6 @@
 import { cn } from "cn";
 
-function Label({ className, ...props }) {
+function Label({ className, ...props }: any) {
   return (
     <label
       data-slot="label"

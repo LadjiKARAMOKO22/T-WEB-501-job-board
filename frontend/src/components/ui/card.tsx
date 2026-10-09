@@ -1,6 +1,6 @@
 import { cn } from "cn";
 
-function Card({ className, size = "default", ...props }) {
+function Card({ className, size = "default", ...props }: any) {
   return (
     <div
       data-slot="card"
@@ -14,7 +14,7 @@ function Card({ className, size = "default", ...props }) {
   );
 }
 
-function CardHeader({ className, ...props }) {
+function CardHeader({ className, ...props }: any) {
   return (
     <div
       data-slot="card-header"
@@ -27,7 +27,7 @@ function CardHeader({ className, ...props }) {
   );
 }
 
-function CardTitle({ className, ...props }) {
+function CardTitle({ className, ...props }: any) {
   return (
     <div
       data-slot="card-title"
@@ -40,7 +40,7 @@ function CardTitle({ className, ...props }) {
   );
 }
 
-function CardDescription({ className, ...props }) {
+function CardDescription({ className, ...props }: any) {
   return (
     <div
       data-slot="card-description"
@@ -50,7 +50,7 @@ function CardDescription({ className, ...props }) {
   );
 }
 
-function CardAction({ className, ...props }) {
+function CardAction({ className, ...props }: any) {
   return (
     <div
       data-slot="card-action"
@@ -63,7 +63,7 @@ function CardAction({ className, ...props }) {
   );
 }
 
-function CardContent({ className, ...props }) {
+function CardContent({ className, ...props }: any) {
   return (
     <div
       data-slot="card-content"
@@ -73,7 +73,7 @@ function CardContent({ className, ...props }) {
   );
 }
 
-function CardFooter({ className, ...props }) {
+function CardFooter({ className, ...props }: any) {
   return (
     <div
       data-slot="card-footer"

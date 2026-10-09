@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, ChangeEvent, SubmitEvent } from "react";
 import { Send, Loader2, CircleCheck } from "lucide-react";
 import { applyToOffer } from "../api/offers";
 
@@ -11,14 +11,22 @@ const empty = {
   message: "",
 };
 
-export default function ApplyForm({ offerId, onCancel }) {
+interface ApplyFormProps {
+  offerId: string | number;
+  onCancel: () => void;
+}
+
+type Status = "idle" | "sending" | "success" | "error";
+
+export default function ApplyForm({ offerId, onCancel }: ApplyFormProps) {
   const [form, setForm] = useState(empty);
-  const [status, setStatus] = useState("idle"); // idle | sending | success | error
+  const [status, setStatus] = useState<Status>("idle");
 
   // Met à jour le bon champ grâce à l'attribut "name" de l'input
-  const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const update = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => 
+    setForm({ ...form, [e.target.name]: e.target.value });
 
-  const submit = async (e) => {
+  const submit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault(); // pas de rechargement de la page
     setStatus("sending");
     try {

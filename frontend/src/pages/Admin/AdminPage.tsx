@@ -11,6 +11,7 @@ import {
   MoreHorizontal,
   Edit,
   Trash2,
+  type LucideIcon,
 } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
 import { useState } from "react";
@@ -52,18 +53,27 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import type { AdminUser, AdminCompany } from "../../types";
+
+interface StatCard {
+  label: string;
+  value: string;
+  icon: LucideIcon;
+  color: string;
+  bgColor: string;
+}
 
 export default function AdminPage() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("overview");
 
-  const { data: users = [] } = useQuery({
+  const { data: users = [] } = useQuery<AdminUser[]>({
     queryKey: ["admin", "students"],
     queryFn: adminApi.getStudents,
   });
 
-  const { data: companies = [] } = useQuery({
+  const { data: companies = [] } = useQuery<AdminCompany[]>({
     queryKey: ["admin", "recruiters"],
     queryFn: adminApi.getRecruiters,
   });
@@ -73,7 +83,7 @@ export default function AdminPage() {
     navigate("/login");
   };
 
-  const stats = [
+  const stats: StatCard[] = [
     {
       label: "Candidats inscrits",
       value: "1,204",

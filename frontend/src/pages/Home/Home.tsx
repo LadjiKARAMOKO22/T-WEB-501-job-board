@@ -13,6 +13,7 @@ import SearchHero from "../../components/SearchHero";
 import JobCard from "../../components/JobCard";
 import Footer from "../../components/Footer";
 import { getOffers } from "../../api/offers";
+import type { Offer, OfferFilters } from "../../types";
 
 // Les métiers de la section "Explorez par métier"
 const categories = [
@@ -25,8 +26,8 @@ const categories = [
 ];
 
 export default function Home() {
-  const [filters, setFilters] = useState({ q: "", city: "", contract: "" });
-  const [offers, setOffers] = useState([]);
+  const [filters, setFilters] = useState<OfferFilters>({ q: "", city: "", contract: "" });
+  const [offers, setOffers] = useState<Offer[]>([]);
   const [loading, setLoading] = useState(true);
   const [fromApi, setFromApi] = useState(true);
 
@@ -51,12 +52,12 @@ export default function Home() {
     <div className="flex min-h-screen flex-col bg-slate-50">
       {/* 2. Bandeau + barre de recherche */}
       <SearchHero
-        contract={filters.contract}
-        onContractChange={(contract) => {
+        contract={filters.contract ?? ""}
+        onContractChange={(contract: string) => {
           setLoading(true);
           setFilters({ ...filters, contract });
         }}
-        onSearch={({ q, city }) => {
+        onSearch={({ q, city }: { q: string; city: string }) => {
           setLoading(true);
           setFilters({ ...filters, q, city });
           scrollToOffers();
@@ -110,7 +111,7 @@ export default function Home() {
 
         {!fromApi && (
           <p className="mb-4 rounded-lg bg-amber-50 px-4 py-2 text-sm text-amber-700">
-            Mode démo : l’API ne répond pas, des offres d’exemple sont
+            Mode démo : l'API ne répond pas, des offres d'exemple sont
             affichées.
           </p>
         )}

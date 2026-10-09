@@ -2,7 +2,7 @@
 
 import { cn } from "cn";
 
-function Table({ className, ...props }) {
+function Table({ className, ...props }: any) {
   return (
     <div
       data-slot="table-container"
@@ -17,7 +17,7 @@ function Table({ className, ...props }) {
   );
 }
 
-function TableHeader({ className, ...props }) {
+function TableHeader({ className, ...props }: any) {
   return (
     <thead
       data-slot="table-header"
@@ -27,7 +27,7 @@ function TableHeader({ className, ...props }) {
   );
 }
 
-function TableBody({ className, ...props }) {
+function TableBody({ className, ...props }: any) {
   return (
     <tbody
       data-slot="table-body"
@@ -37,7 +37,7 @@ function TableBody({ className, ...props }) {
   );
 }
 
-function TableFooter({ className, ...props }) {
+function TableFooter({ className, ...props }: any) {
   return (
     <tfoot
       data-slot="table-footer"
@@ -50,7 +50,7 @@ function TableFooter({ className, ...props }) {
   );
 }
 
-function TableRow({ className, ...props }) {
+function TableRow({ className, ...props }: any) {
   return (
     <tr
       data-slot="table-row"
@@ -63,7 +63,7 @@ function TableRow({ className, ...props }) {
   );
 }
 
-function TableHead({ className, ...props }) {
+function TableHead({ className, ...props }: any) {
   return (
     <th
       data-slot="table-head"
@@ -76,7 +76,7 @@ function TableHead({ className, ...props }) {
   );
 }
 
-function TableCell({ className, ...props }) {
+function TableCell({ className, ...props }: any) {
   return (
     <td
       data-slot="table-cell"
@@ -89,7 +89,7 @@ function TableCell({ className, ...props }) {
   );
 }
 
-function TableCaption({ className, ...props }) {
+function TableCaption({ className, ...props }: any) {
   return (
     <caption
       data-slot="table-caption"
