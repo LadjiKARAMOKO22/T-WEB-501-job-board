@@ -31,7 +31,7 @@ export default function ProfilePage() {
 
   const [previewImage, setPreviewImage] = useState<string | null>(
     user?.profile_picture
-      ? `http://localhost:5000${user.profile_picture}`
+      ? `http://localhost:5001${user.profile_picture}`
       : null,
   );
 
@@ -412,12 +412,12 @@ export default function ProfilePage() {
             arrière. Veuillez être certain de votre choix.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex justify-end">
           <Button
             type="button"
             variant="destructive"
             onClick={handleDeleteAccount}
-            className="flex items-center gap-2 cursor-pointer"
+            className="flex gap-2 cursor-pointer"
           >
             <Trash2 size={16} />
             Supprimer mon compte définitivement
