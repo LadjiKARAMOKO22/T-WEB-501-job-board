@@ -1,0 +1,51 @@
+const db = require("../config/db");
+
+async function findUserByEmail(email) {
+  const [rows] = await db.query("SELECT * FROM User WHERE email = ?", [email.toLowerCase().trim()]);
+  return rows[0] || null;
+}
+
+async function checkEmailExists(email) {
+  const [rows] = await db.query("SELECT id FROM User WHERE email = ?", [email.toLowerCase().trim()]);
+  return rows.length > 0;
+}
+
+async function createUser(userData) {
+  const { firstname, lastname, email, hashedPassword, role, phone, address } = userData;
+  const [result] = await db.query(
+    `INSERT INTO User (firstname, lastname, email, password, role, phone, address)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [firstname.trim(), lastname.trim(), email.toLowerCase().trim(), hashedPassword, role, phone || null, address || null]
+  );
+  return result.insertId;
+}
+
+async function findUserById(id) {
+  const [rows] = await db.query(
+    "SELECT id, firstname, lastname, email, role, phone, address, profile_picture, create_at FROM User WHERE id = ?",
+    [id]
+  );
+  return rows[0] || null;
+}
+
+async function findUsersByRole(role) {
+  const statusMap = {
+    'STUDENT': 'Actif',
+    'RECRUITER': 'Vérifié'
+  };
+  const status = statusMap[role] || 'Actif';
+  
+  const [rows] = await db.query(
+    `SELECT id, firstname, lastname, email, phone, create_at as date, ? as status FROM User WHERE role = ? ORDER BY create_at DESC`,
+    [status, role]
+  );
+  return rows;
+}
+
+module.exports = {
+  findUserByEmail,
+  checkEmailExists,
+  createUser,
+  findUserById,
+  findUsersByRole,
+};
