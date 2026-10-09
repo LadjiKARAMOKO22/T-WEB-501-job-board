@@ -14,6 +14,8 @@ import JobCard from "../../components/JobCard";
 import Footer from "../../components/Footer";
 import { getOffers } from "../../api/offers";
 import type { Offer, OfferFilters } from "../../types";
+import LatestOffersCarousel from '../../components/Home/LatestOffersCarousel'
+import CitiesCarousel from '../../components/Home/CitiesCarousel'
 
 // Les métiers de la section "Explorez par métier"
 const categories = [
@@ -83,10 +85,14 @@ export default function Home() {
       </section>
 
       {/* 4. Liste des offres */}
+      
+      <LatestOffersCarousel offers={offers} />
+      <CitiesCarousel />
       <main
         id="offres"
         className="mx-auto w-full max-w-5xl flex-1 scroll-mt-20 px-4 py-12"
-      >
+    >
+
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="text-2xl font-extrabold text-slate-900">
