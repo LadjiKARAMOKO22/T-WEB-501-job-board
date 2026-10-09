@@ -66,6 +66,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return data;
   };
 
+  const updateUser = (userData: User) => {
+    setUser(userData);
+    localStorage.setItem("user", JSON.stringify(userData));
+  };
+
   const value: AuthContextValue = {
     user,
     token,
@@ -73,6 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading,
     login,
     register,
+    updateUser,
     logout,
   };
 

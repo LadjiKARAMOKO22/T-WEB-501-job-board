@@ -32,9 +32,12 @@ export default function Navbar() {
 
           {isAuthenticated ? (
             <div className="flex items-center gap-3">
-              <span className="text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg">
+              <Link 
+                to="/profile"
+                className="text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 transition-colors cursor-pointer"
+              >
                 {user?.firstname} ({user?.role})
-              </span>
+              </Link>
               <button
                 type="button"
                 onClick={handleLogout}

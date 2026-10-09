@@ -1,0 +1,267 @@
+import { useState, useRef, ChangeEvent } from "react";
+import { useAuth } from "../../context/AuthContext";
+import { userApi } from "../../api/userApi";
+import { Camera, Save, Trash2, AlertCircle, Upload, Loader2 } from "lucide-react";
+import { Button } from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
+import { Label } from "../../components/ui/label";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../../components/ui/card";
+import { useNavigate } from "react-router-dom";
+
+export default function ProfilePage() {
+  const { user, updateUser, logout } = useAuth();
+  const navigate = useNavigate();
+  
+  const [formData, setFormData] = useState({
+    firstname: user?.firstname || "",
+    lastname: user?.lastname || "",
+    email: user?.email || "",
+    phone: user?.phone || "",
+    address: user?.address || "",
+  });
+  
+  const [profilePicture, setProfilePicture] = useState<File | null>(null);
+  
+  const [previewImage, setPreviewImage] = useState<string | null>(
+    user?.profile_picture ? `http://localhost:5000${user.profile_picture}` : null
+  );
+  
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setProfilePicture(file);
+      
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setPreviewImage(event.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    setSuccess(null);
+    
+    try {
+      const data = new FormData();
+      data.append("firstname", formData.firstname);
+      data.append("lastname", formData.lastname);
+      data.append("email", formData.email);
+      if (formData.phone) data.append("phone", formData.phone);
+      if (formData.address) data.append("address", formData.address);
+      if (profilePicture) data.append("profile_picture", profilePicture);
+
+      const updatedUser = await userApi.updateProfile(data);
+      updateUser(updatedUser);
+      setSuccess("Vos informations ont été mises à jour avec succès.");
+      
+      // Auto-hide success message after 3 seconds
+      setTimeout(() => setSuccess(null), 3000);
+    } catch (err: any) {
+      setError(err.response?.data?.message || "Erreur lors de la mise à jour du profil");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (window.confirm("Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible et supprimera toutes vos données.")) {
+      try {
+        await userApi.deleteAccount();
+        logout();
+        navigate("/");
+      } catch (err) {
+         setError("Erreur lors de la suppression du compte");
+      }
+    }
+  };
+
+  if (!user) return null;
+
+  return (
+    <div className="container mx-auto px-4 py-8 max-w-3xl">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold tracking-tight text-slate-900">Mon Profil</h1>
+        <p className="text-slate-500 mt-2">Gérez vos informations personnelles et les paramètres de votre compte.</p>
+      </div>
+
+      {error && (
+        <div className="mb-6 p-4 bg-red-50 text-red-600 rounded-md border border-red-200 flex items-center gap-3">
+          <AlertCircle size={20} className="shrink-0" />
+          <p className="text-sm font-medium">{error}</p>
+        </div>
+      )}
+      
+      {success && (
+        <div className="mb-6 p-4 bg-green-50 text-green-700 rounded-md border border-green-200 flex items-center gap-3">
+          <Save size={20} className="shrink-0" />
+          <p className="text-sm font-medium">{success}</p>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-8">
+        
+        {/* Photo de profil */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Photo de profil</CardTitle>
+            <CardDescription>Cette image sera affichée publiquement sur votre profil.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col sm:flex-row items-center gap-6">
+            <div className="relative group shrink-0">
+              <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full overflow-hidden bg-slate-100 flex items-center justify-center border border-slate-200">
+                {previewImage ? (
+                  <img src={previewImage} alt="Avatar" className="w-full h-full object-cover" />
+                ) : (
+                  <span className="text-3xl sm:text-4xl text-slate-400 font-semibold uppercase">
+                    {user.firstname.charAt(0)}{user.lastname.charAt(0)}
+                  </span>
+                )}
+              </div>
+            </div>
+            <div className="flex flex-col space-y-3 w-full sm:w-auto">
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={() => fileInputRef.current?.click()}
+                className="flex items-center gap-2 w-full sm:w-auto border-brand/20 text-brand hover:bg-brand-light"
+              >
+                <Upload size={16} />
+                Changer la photo
+              </Button>
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleImageChange}
+                accept="image/png, image/jpeg, image/webp"
+                className="hidden"
+              />
+              <p className="text-xs text-slate-500 text-center sm:text-left">
+                Formats acceptés : JPG, PNG, WEBP. Taille max : 5MB.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Informations Personnelles */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Informations personnelles</CardTitle>
+            <CardDescription>Mettez à jour vos informations de base.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <Label htmlFor="firstname">Prénom</Label>
+              <Input
+                id="firstname"
+                name="firstname"
+                value={formData.firstname}
+                onChange={handleInputChange}
+                required
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="lastname">Nom</Label>
+              <Input
+                id="lastname"
+                name="lastname"
+                value={formData.lastname}
+                onChange={handleInputChange}
+                required
+              />
+            </div>
+            
+            <div className="space-y-2 md:col-span-2">
+              <Label htmlFor="email">Adresse email</Label>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                value={formData.email}
+                onChange={handleInputChange}
+                required
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Coordonnées */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Coordonnées</CardTitle>
+            <CardDescription>Où les recruteurs peuvent-ils vous joindre ?</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="phone">Numéro de téléphone</Label>
+              <Input
+                id="phone"
+                name="phone"
+                value={formData.phone}
+                onChange={handleInputChange}
+                placeholder="Ex: 06 12 34 56 78"
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="address">Adresse postale</Label>
+              <Input
+                id="address"
+                name="address"
+                value={formData.address}
+                onChange={handleInputChange}
+                placeholder="Ex: 12 rue de la Paix, 75000 Paris"
+              />
+            </div>
+          </CardContent>
+          <CardFooter className="flex justify-end border-t pt-6 mt-6">
+            <Button
+              type="submit"
+              disabled={loading}
+              className="flex items-center gap-2 bg-brand hover:bg-brand-dark text-white"
+            >
+              {loading ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
+              {loading ? "Enregistrement..." : "Enregistrer les modifications"}
+            </Button>
+          </CardFooter>
+        </Card>
+      </form>
+
+      {/* Zone Danger */}
+      <Card className="mt-8 border-red-100">
+        <CardHeader>
+          <CardTitle className="text-red-600">Zone dangereuse</CardTitle>
+          <CardDescription>
+            Une fois votre compte supprimé, vous ne pourrez pas revenir en arrière. Veuillez être certain de votre choix.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button
+            type="button"
+            variant="destructive"
+            onClick={handleDeleteAccount}
+            className="flex items-center gap-2"
+          >
+            <Trash2 size={16} />
+            Supprimer mon compte définitivement
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
