@@ -32,6 +32,14 @@ export default function Navbar() {
 
           {isAuthenticated ? (
             <div className="flex items-center gap-3">
+              {user?.role === "ADMIN" && (
+                <Link
+                  to="/admin"
+                  className="text-sm font-medium text-indigo-600 hover:text-indigo-800"
+                >
+                  Administration
+                </Link>
+              )}
               <Link
                 to="/profile"
                 className="text-sm font-medium text-slate-600 hover:text-slate-900"
