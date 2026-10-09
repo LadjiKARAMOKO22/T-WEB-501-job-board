@@ -133,6 +133,7 @@ export interface AdminCompany {
   firstname: string;
   lastname: string;
   email: string;
+  date?: string;
   offers?: number;
   status?: string;
 }
