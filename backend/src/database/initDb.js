@@ -6,6 +6,27 @@ const dotenv = require("dotenv");
 // Charger les variables d'environnement
 dotenv.config({ path: path.join(__dirname, "../../.env") });
 
+// Met à jour une table `application` créée avec l'ancien schéma
+// (CREATE TABLE IF NOT EXISTS ne modifie pas une table existante)
+async function migrateApplicationTable(connection) {
+  const [columns] = await connection.query(
+    "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = 'job_board' AND TABLE_NAME = 'application'"
+  );
+  const existing = columns.map((c) => c.COLUMN_NAME);
+
+  if (existing.includes("email")) return;
+
+  console.log("Migration de la table application (candidatures sans compte)...");
+  await connection.query(`
+    ALTER TABLE job_board.application
+      MODIFY user_id INTEGER NULL,
+      ADD COLUMN firstname VARCHAR(255) NOT NULL DEFAULT '' AFTER offer_id,
+      ADD COLUMN lastname VARCHAR(255) NOT NULL DEFAULT '' AFTER firstname,
+      ADD COLUMN email VARCHAR(255) NOT NULL DEFAULT '' AFTER lastname,
+      ADD COLUMN phone VARCHAR(255) AFTER email
+  `);
+}
+
 async function initDatabase() {
   let connection;
   try {
@@ -24,6 +45,8 @@ async function initDatabase() {
 
     console.log("Exécution du script de création des tables...");
     await connection.query(schemaSql);
+
+    await migrateApplicationTable(connection);
 
     console.log(" Base de donnees 'job_board' et tables initialisees avec succes !");
   } catch (error) {
