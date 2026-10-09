@@ -7,7 +7,7 @@ import {
   MoreHorizontalIcon,
 } from "lucide-react";
 
-function Pagination({ className, ...props }) {
+function Pagination({ className, ...props }: any) {
   return (
     <nav
       role="navigation"
@@ -19,7 +19,7 @@ function Pagination({ className, ...props }) {
   );
 }
 
-function PaginationContent({ className, ...props }) {
+function PaginationContent({ className, ...props }: any) {
   return (
     <ul
       data-slot="pagination-content"
@@ -29,11 +29,11 @@ function PaginationContent({ className, ...props }) {
   );
 }
 
-function PaginationItem({ ...props }) {
+function PaginationItem({ ...props }: any) {
   return <li data-slot="pagination-item" {...props} />;
 }
 
-function PaginationLink({ className, isActive, size = "icon", ...props }) {
+function PaginationLink({ className, isActive, size = "icon", ...props }: any) {
   return (
     <Button
       variant={isActive ? "outline" : "ghost"}
@@ -52,7 +52,7 @@ function PaginationLink({ className, isActive, size = "icon", ...props }) {
   );
 }
 
-function PaginationPrevious({ className, text = "Previous", ...props }) {
+function PaginationPrevious({ className, text = "Previous", ...props }: any) {
   return (
     <PaginationLink
       aria-label="Go to previous page"
@@ -66,7 +66,7 @@ function PaginationPrevious({ className, text = "Previous", ...props }) {
   );
 }
 
-function PaginationNext({ className, text = "Next", ...props }) {
+function PaginationNext({ className, text = "Next", ...props }: any) {
   return (
     <PaginationLink
       aria-label="Go to next page"
@@ -80,7 +80,7 @@ function PaginationNext({ className, text = "Next", ...props }) {
   );
 }
 
-function PaginationEllipsis({ className, ...props }) {
+function PaginationEllipsis({ className, ...props }: any) {
   return (
     <span
       aria-hidden

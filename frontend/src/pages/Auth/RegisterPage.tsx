@@ -13,9 +13,11 @@ import {
   Phone,
   User,
 } from "lucide-react";
-import { useState } from "react";
+import { type ChangeEvent, type SyntheticEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { AxiosError } from "axios";
+import type { UserRole } from "../../types";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -27,19 +29,19 @@ export default function RegisterPage() {
     email: "",
     password: "",
     phone: "",
-    role: "STUDENT",
+    role: "STUDENT" as UserRole,
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  const handleChange = (e) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errorMessage) setErrorMessage("");
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage("");
 
@@ -62,9 +64,10 @@ export default function RegisterPage() {
       setLoading(true);
       await register(formData);
       navigate("/");
-    } catch (error) {
+    } catch (error: unknown) {
+      const axiosErr = error as AxiosError<{ message?: string }>;
       const message =
-        error.response?.data?.message ||
+        axiosErr.response?.data?.message ||
         "Impossible de créer le compte. Veuillez vérifier vos informations.";
       setErrorMessage(message);
     } finally {
@@ -161,7 +164,7 @@ export default function RegisterPage() {
                 <div className="grid grid-cols-2 gap-3 ">
                   <div
                     onClick={() =>
-                      setFormData((prev) => ({ ...prev, role: "STUDENT" }))
+                      setFormData((prev) => ({ ...prev, role: "STUDENT" as UserRole }))
                     }
                     className={`cursor-pointer rounded-lg border-2 p-3 text-center transition-all ${
                       formData.role === "STUDENT"
@@ -173,7 +176,7 @@ export default function RegisterPage() {
                   </div>
                   <div
                     onClick={() =>
-                      setFormData((prev) => ({ ...prev, role: "RECRUITER" }))
+                      setFormData((prev) => ({ ...prev, role: "RECRUITER" as UserRole }))
                     }
                     className={`cursor-pointer rounded-lg border-2 p-3 text-center transition-all ${
                       formData.role === "RECRUITER"

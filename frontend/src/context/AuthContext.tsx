@@ -1,10 +1,11 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 import authApi from "../api/authApi";
+import type { User, LoginCredentials, RegisterData, AuthResponse, AuthContextValue } from "../types";
 
-const AuthContext = createContext(null);
+const AuthContext = createContext<AuthContextValue | null>(null);
 
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(() => {
     const savedUser = localStorage.getItem("user");
     try {
       return savedUser ? JSON.parse(savedUser) : null;
@@ -35,8 +36,9 @@ export function AuthProvider({ children }) {
         const data = await authApi.getMe();
         setUser(data.user);
         localStorage.setItem("user", JSON.stringify(data.user));
-      } catch (error) {
-        console.warn("Session expirée ou invalide :", error.message);
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : "Unknown error";
+        console.warn("Session expirée ou invalide :", message);
         logout();
       } finally {
         setLoading(false);
@@ -46,7 +48,7 @@ export function AuthProvider({ children }) {
     verifyToken();
   }, []);
 
-  const login = async (credentials) => {
+  const login = async (credentials: LoginCredentials): Promise<AuthResponse> => {
     const data = await authApi.login(credentials);
     localStorage.setItem("token", data.token);
     localStorage.setItem("user", JSON.stringify(data.user));
@@ -55,7 +57,7 @@ export function AuthProvider({ children }) {
     return data;
   };
 
-  const register = async (userData) => {
+  const register = async (userData: RegisterData): Promise<AuthResponse> => {
     const data = await authApi.register(userData);
     localStorage.setItem("token", data.token);
     localStorage.setItem("user", JSON.stringify(data.user));
@@ -64,7 +66,7 @@ export function AuthProvider({ children }) {
     return data;
   };
 
-  const value = {
+  const value: AuthContextValue = {
     user,
     token,
     isAuthenticated: Boolean(token && user),
@@ -78,7 +80,7 @@ export function AuthProvider({ children }) {
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
-export function useAuth() {
+export function useAuth(): AuthContextValue {
   const context = useContext(AuthContext);
   if (!context) {
     throw new Error("useAuth must be used within an AuthProvider");

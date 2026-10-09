@@ -44,7 +44,7 @@ function Button({
   variant = "default",
   size = "default",
   ...props
-}) {
+}: any) {
   return (
     <ButtonPrimitive
       data-slot="button"

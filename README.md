@@ -7,6 +7,7 @@ Plateforme web de recherche et de publication d'offres d'emploi développée dan
 ## 🛠️ Stack Technique
 
 ### Frontend
+
 - **Framework** : [React](https://react.dev/) (via [Vite](https://vitejs.dev/))
 - **Routing** : [React Router DOM](https://reactrouter.com/) (avec `ProtectedRoute` par rôles)
 - **State & Auth** : React Context API (`AuthContext`, `useAuth`)
@@ -14,6 +15,7 @@ Plateforme web de recherche et de publication d'offres d'emploi développée dan
 - **Styles & Icônes** : [Tailwind CSS](https://tailwindcss.com/) & [Lucide Icons](https://lucide.dev/)
 
 ### Backend
+
 - **Runtime** : [Node.js](https://nodejs.org/)
 - **Framework** : [Express](https://expressjs.com/)
 - **Base de données** : [MySQL](https://www.mysql.com/) (avec `mysql2/promise`)
@@ -75,6 +77,7 @@ Plateforme web de recherche et de publication d'offres d'emploi développée dan
 ## 📋 Prérequis
 
 Avant de démarrer, assurez-vous d'avoir installé sur votre machine :
+
 - **Node.js** (v18 ou supérieur) & **npm**
 - **MySQL Server** (actif et accessible en local sur le port 3306)
 
@@ -85,7 +88,7 @@ Avant de démarrer, assurez-vous d'avoir installé sur votre machine :
 ### 1. Cloner le projet
 
 ```bash
-git clone <URL_DU_DEPOT>
+git clone <URL_DU_DEPOT> //! mettre url
 cd T-WEB-501-PAR-5-1-job_board-2
 ```
 
@@ -94,21 +97,26 @@ cd T-WEB-501-PAR-5-1-job_board-2
 ### 2. Configuration & Lancement du Backend
 
 1. **Accéder au dossier backend :**
+
    ```bash
    cd backend
    ```
 
 2. **Installer les dépendances :**
+
    ```bash
    npm install
    ```
 
 3. **Configurer les variables d'environnement :**
    Créez un fichier `.env` à la racine de `backend/` (ou copiez `.env.example`) :
+
    ```bash
    cp .env.example .env
    ```
+
    Adaptez les valeurs selon votre configuration locale :
+
    ```env
    PORT=5001
 
@@ -125,17 +133,20 @@ cd T-WEB-501-PAR-5-1-job_board-2
 
 4. **Initialiser la base de données :**
    Crée la base de données `job_board` ainsi que l'ensemble des tables :
+
    ```bash
    npm run db:init
    ```
 
 5. **Insérer les données de base (Admin par défaut) :**
    Crée automatiquement un compte administrateur si absent :
+
    ```bash
    npm run db:seed
    ```
 
 6. **Démarrer le serveur backend :**
+
    ```bash
    # Mode développement (avec nodemon)
    npm run dev
@@ -143,6 +154,7 @@ cd T-WEB-501-PAR-5-1-job_board-2
    # Mode production
    npm start
    ```
+
    Le serveur sera accessible sur **`http://localhost:5001`** (test de santé : `http://localhost:5001/api/health`).
 
 ---
@@ -150,11 +162,13 @@ cd T-WEB-501-PAR-5-1-job_board-2
 ### 3. Configuration & Lancement du Frontend
 
 1. **Accéder au dossier frontend (dans un nouveau terminal) :**
+
    ```bash
    cd frontend
    ```
 
 2. **Installer les dépendances :**
+
    ```bash
    npm install
    ```
@@ -171,8 +185,8 @@ cd T-WEB-501-PAR-5-1-job_board-2
 
 Après avoir exécuté `npm run db:seed`, un compte avec les privilèges `ADMIN` est disponible :
 
-| Rôle | Email | Mot de passe | Accès réservé |
-|---|---|---|---|
+| Rôle      | Email                | Mot de passe  | Accès réservé                                     |
+| --------- | -------------------- | ------------- | ------------------------------------------------- |
 | **ADMIN** | `admin@jobboard.com` | `Admin@2026!` | Dashboard [`/admin`](http://localhost:5173/admin) |
 
 ---
@@ -204,17 +218,19 @@ La base de données relationnelle est composée de 4 tables principales :
 ## 📜 Scripts Disponibles
 
 ### Backend (`/backend`)
-| Commande | Description |
-|---|---|
-| `npm run dev` | Lance le serveur en mode dev avec rechargement automatique (`nodemon`) |
-| `npm start` | Lance le serveur avec Node |
-| `npm run db:init` | Exécute `schema.sql` pour créer / réinitialiser les tables MySQL |
-| `npm run db:seed` | Insère les données initiales (compte Admin par défaut) |
+
+| Commande          | Description                                                            |
+| ----------------- | ---------------------------------------------------------------------- |
+| `npm run dev`     | Lance le serveur en mode dev avec rechargement automatique (`nodemon`) |
+| `npm start`       | Lance le serveur avec Node                                             |
+| `npm run db:init` | Exécute `schema.sql` pour créer / réinitialiser les tables MySQL       |
+| `npm run db:seed` | Insère les données initiales (compte Admin par défaut)                 |
 
 ### Frontend (`/frontend`)
-| Commande | Description |
-|---|---|
-| `npm run dev` | Lance l'application React avec Vite en mode développement |
-| `npm run build` | Compile le projet pour la production dans le dossier `dist/` |
-| `npm run preview` | Prévisualise le build de production en local |
-| `npm run lint` | Lance l'analyseur ESLint |
+
+| Commande          | Description                                                  |
+| ----------------- | ------------------------------------------------------------ |
+| `npm run dev`     | Lance l'application React avec Vite en mode développement    |
+| `npm run build`   | Compile le projet pour la production dans le dossier `dist/` |
+| `npm run preview` | Prévisualise le build de production en local                 |
+| `npm run lint`    | Lance l'analyseur ESLint                                     |
