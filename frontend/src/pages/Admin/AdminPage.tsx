@@ -1,7 +1,7 @@
 import { useAuth } from "../../context/AuthContext";
 import { Home } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import React, { useState } from "react";
+import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminApi } from "../../api/adminApi";
 import {
@@ -29,6 +29,7 @@ import { AdminHeader } from "./components/AdminHeader";
 import { AdminOverviewTab } from "./components/AdminOverviewTab";
 import { AdminUsersTab } from "./components/AdminUsersTab";
 import { AdminCompaniesTab } from "./components/AdminCompaniesTab";
+import { BanDialog } from "./components/BanDialog";
 
 export default function AdminPage() {
   const { user, logout } = useAuth();
@@ -46,7 +47,7 @@ export default function AdminPage() {
     description: string;
     actionLabel: string;
     actionVariant: "destructive" | "default";
-    onConfirm: () => void;
+    onConfirm: () => Promise<void> | void;
   }>({
     isOpen: false,
     title: "",
@@ -54,6 +55,17 @@ export default function AdminPage() {
     actionLabel: "",
     actionVariant: "default",
     onConfirm: () => {},
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [banModal, setBanModal] = useState<{
+    isOpen: boolean;
+    userId: number | null;
+    userName?: string;
+    initialType?: 'temporaire' | 'definitif';
+  }>({
+    isOpen: false,
+    userId: null,
   });
 
   const { data: users = [] } = useQuery<AdminUser[]>({
@@ -71,45 +83,79 @@ export default function AdminPage() {
     navigate("/login");
   };
 
-  const handleDeleteUser = (id: number) => {
+  const handleConfirmAction = async () => {
+    try {
+      setIsSubmitting(true);
+      await dialogConfig.onConfirm();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsSubmitting(false);
+      setDialogConfig((prev) => ({ ...prev, isOpen: false }));
+    }
+  };
+
+  const handleDeleteUser = (id: number, name?: string) => {
     setDialogConfig({
       isOpen: true,
       title: "Supprimer l'utilisateur",
-      description: "Voulez-vous vraiment supprimer cet utilisateur ? Cette action est irréversible.",
+      description: `Voulez-vous vraiment supprimer définitivement ${name ? `le compte de ${name}` : "cet utilisateur"} ? Cette action est irréversible.`,
       actionLabel: "Supprimer",
       actionVariant: "destructive",
       onConfirm: async () => {
-        try {
-          await adminApi.deleteUser(id);
-          queryClient.invalidateQueries({ queryKey: ["admin", "students"] });
-          queryClient.invalidateQueries({ queryKey: ["admin", "recruiters"] });
-        } catch (err) {
-          console.error(err);
-        }
-      }
+        await adminApi.deleteUser(id);
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ["admin", "students"] }),
+          queryClient.invalidateQueries({ queryKey: ["admin", "recruiters"] }),
+        ]);
+      },
     });
   };
 
-  const handleBanUser = (id: number, type: 'temporaire' | 'definitif') => {
-    const isTemporaire = type === 'temporaire';
-    setDialogConfig({
+  const handleBanUser = (id: number, type: 'temporaire' | 'definitif' | 'unban', name?: string) => {
+    if (type === 'unban') {
+      setDialogConfig({
+        isOpen: true,
+        title: "Réactiver le compte",
+        description: `Voulez-vous réactiver le compte de ${name || "cet utilisateur"} ?`,
+        actionLabel: "Réactiver",
+        actionVariant: "default",
+        onConfirm: async () => {
+          await adminApi.updateUser(id, { banned_until: null, ban_reason: null });
+          await Promise.all([
+            queryClient.invalidateQueries({ queryKey: ["admin", "students"] }),
+            queryClient.invalidateQueries({ queryKey: ["admin", "recruiters"] }),
+          ]);
+        },
+      });
+      return;
+    }
+
+    setBanModal({
       isOpen: true,
-      title: isTemporaire ? "Suspendre l'utilisateur" : "Bannir l'utilisateur",
-      description: isTemporaire 
-        ? "Voulez-vous suspendre temporairement cet utilisateur ?" 
-        : "Voulez-vous bannir définitivement cet utilisateur ?",
-      actionLabel: isTemporaire ? "Suspendre" : "Bannir",
-      actionVariant: "destructive",
-      onConfirm: async () => {
-        try {
-          await adminApi.updateUser(id, { status: isTemporaire ? 'Suspendu' : 'Banni' });
-          queryClient.invalidateQueries({ queryKey: ["admin", "students"] });
-          queryClient.invalidateQueries({ queryKey: ["admin", "recruiters"] });
-        } catch (err) {
-          console.error(err);
-        }
-      }
+      userId: id,
+      userName: name,
+      initialType: type,
     });
+  };
+
+  const handleConfirmBan = async (durationDays: number | null, reason: string) => {
+    if (!banModal.userId) return;
+
+    let banned_until: string | null = null;
+    if (durationDays === null) {
+      banned_until = '2099-12-31 23:59:59';
+    } else {
+      const date = new Date();
+      date.setDate(date.getDate() + durationDays);
+      banned_until = date.toISOString().slice(0, 19).replace('T', ' ');
+    }
+
+    await adminApi.updateUser(banModal.userId, { banned_until, ban_reason: reason });
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["admin", "students"] }),
+      queryClient.invalidateQueries({ queryKey: ["admin", "recruiters"] }),
+    ]);
   };
 
   return (
@@ -176,16 +222,26 @@ export default function AdminPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogCancel disabled={isSubmitting}>Annuler</AlertDialogCancel>
             <AlertDialogAction 
-              onClick={dialogConfig.onConfirm}
+              onClick={handleConfirmAction}
+              disabled={isSubmitting}
               className={dialogConfig.actionVariant === "destructive" ? "bg-red-600 hover:bg-red-700 text-white" : ""}
             >
-              {dialogConfig.actionLabel}
+              {isSubmitting ? "En cours..." : dialogConfig.actionLabel}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <BanDialog
+        isOpen={banModal.isOpen}
+        onClose={() => setBanModal((prev) => ({ ...prev, isOpen: false }))}
+        userId={banModal.userId}
+        userName={banModal.userName}
+        initialType={banModal.initialType}
+        onConfirm={handleConfirmBan}
+      />
     </div>
   );
 }

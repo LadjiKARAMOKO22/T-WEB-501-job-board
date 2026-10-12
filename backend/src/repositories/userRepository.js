@@ -34,15 +34,9 @@ async function findUserPasswordById(id) {
 }
 
 async function findUsersByRole(role) {
-  const statusMap = {
-    'STUDENT': 'Actif',
-    'RECRUITER': 'Vérifié'
-  };
-  const status = statusMap[role] || 'Actif';
-  
   const [rows] = await db.query(
-    `SELECT id, firstname, lastname, email, phone, create_at as date, ? as status FROM User WHERE role = ? ORDER BY create_at DESC`,
-    [status, role]
+    `SELECT id, firstname, lastname, email, phone, create_at as date, banned_until, ban_reason FROM User WHERE role = ? ORDER BY create_at DESC`,
+    [role]
   );
   return rows;
 }

@@ -1,10 +1,16 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Eye, ShieldAlert, UserX, Trash2, Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Eye, ShieldAlert, UserX, Trash2, Search, ShieldCheck, MoreHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -40,10 +46,23 @@ const formatDate = (dateString?: string) => {
   }
 };
 
+const getStatus = (c: AdminCompany) => {
+  if (!c.banned_until) return "Vérifié";
+  if (new Date(c.banned_until) > new Date()) {
+    if (c.banned_until.includes("2099")) return "Banni";
+    return "Suspendu";
+  }
+  return "Vérifié";
+};
+
+const isBanned = (c: AdminCompany) => {
+  return c.banned_until ? new Date(c.banned_until) > new Date() : false;
+};
+
 interface AdminCompaniesTabProps {
   companies: AdminCompany[];
-  onBanUser: (id: number, type: 'temporaire' | 'definitif') => void;
-  onDeleteUser: (id: number) => void;
+  onBanUser: (id: number, type: 'temporaire' | 'definitif' | 'unban', name?: string) => void;
+  onDeleteUser: (id: number, name?: string) => void;
 }
 
 export function AdminCompaniesTab({ companies, onBanUser, onDeleteUser }: AdminCompaniesTabProps) {
@@ -87,34 +106,90 @@ export function AdminCompaniesTab({ companies, onBanUser, onDeleteUser }: AdminC
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paginatedCompanies.length > 0 ? paginatedCompanies.map((c) => (
-                <TableRow key={c.id}>
-                  <TableCell className="font-medium">{c.firstname} {c.lastname}</TableCell>
-                  <TableCell className="text-slate-500">{c.email}</TableCell>
-                  <TableCell className="text-slate-500">{formatDate(c.date)}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className={c.status === "Vérifié" ? "border-emerald-200 text-emerald-700 bg-emerald-50" : "border-amber-200 text-amber-700 bg-amber-50"}>
-                      {c.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex justify-end items-center gap-1">
-                      <Link to={`/admin/users/${c.id}`} className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors" title="Voir entreprise">
-                        <Eye className="w-4 h-4" />
-                      </Link>
-                      <button onClick={() => onBanUser(c.id, 'temporaire')} className="p-2 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-md transition-colors" title="Suspendre temporairement">
-                        <ShieldAlert className="w-4 h-4" />
-                      </button>
-                      <button onClick={() => onBanUser(c.id, 'definitif')} className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors" title="Bannir définitivement">
-                        <UserX className="w-4 h-4" />
-                      </button>
-                      <button onClick={() => onDeleteUser(c.id)} className="p-2 text-slate-400 hover:text-red-700 hover:bg-red-100 rounded-md transition-colors" title="Supprimer l'entreprise">
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              )) : (
+              {paginatedCompanies.length > 0 ? paginatedCompanies.map((c) => {
+                const status = getStatus(c);
+                const companyName = `${c.firstname} ${c.lastname}`.trim();
+                return (
+                  <TableRow key={c.id}>
+                    <TableCell className="font-medium">{companyName}</TableCell>
+                    <TableCell className="text-slate-500">{c.email}</TableCell>
+                    <TableCell className="text-slate-500">{formatDate(c.date)}</TableCell>
+                    <TableCell>
+                      <div className="flex flex-col items-start gap-0.5">
+                        <Badge 
+                          variant={status === "Vérifié" ? "default" : "secondary"} 
+                          className={status === "Vérifié" ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200" : (status === "Banni" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700")}
+                          title={c.banned_until ? `Jusqu'au : ${formatDate(c.banned_until)}` : undefined}
+                        >
+                          {status}
+                        </Badge>
+                        {c.ban_reason && (
+                          <span className="text-[11px] text-slate-500 max-w-[140px] truncate" title={c.ban_reason}>
+                            {c.ban_reason}
+                          </span>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex justify-end items-center gap-1">
+                        <Link
+                          to={`/admin/users/${c.id}`}
+                          className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
+                          title="Voir entreprise"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </Link>
+
+                        <DropdownMenu>
+                          <DropdownMenuTrigger
+                            type="button"
+                            className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors cursor-pointer focus:outline-none"
+                            title="Actions de modération"
+                          >
+                            <MoreHorizontal className="w-4 h-4" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-52 p-1 bg-white border border-slate-200 shadow-md rounded-lg">
+                            {isBanned(c) ? (
+                              <DropdownMenuItem
+                                onClick={() => onBanUser(c.id, "unban", companyName)}
+                                className="cursor-pointer"
+                              >
+                                <ShieldCheck className="w-4 h-4 mr-2" />
+                                Réactiver le compte
+                              </DropdownMenuItem>
+                            ) : (
+                              <>
+                                <DropdownMenuItem
+                                  onClick={() => onBanUser(c.id, "temporaire", companyName)}
+                                  className="cursor-pointer"
+                                >
+                                  <ShieldAlert className="w-4 h-4 mr-2" />
+                                  Suspendre le compte
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => onBanUser(c.id, "definitif", companyName)}
+                                  className="cursor-pointer"
+                                >
+                                  <UserX className="w-4 h-4 mr-2" />
+                                  Bannir définitivement
+                                </DropdownMenuItem>
+                              </>
+                            )}
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              onClick={() => onDeleteUser(c.id, companyName)}
+                              className="cursor-pointer"
+                            >
+                              <Trash2 className="w-4 h-4 mr-2" />
+                              Supprimer l'entreprise
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              }) : (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center py-6 text-slate-500">Aucune entreprise trouvée.</TableCell>
                 </TableRow>

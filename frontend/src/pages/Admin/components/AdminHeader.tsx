@@ -25,7 +25,7 @@ export function AdminHeader({ user, onLogout }: AdminHeaderProps) {
 
       <div className="ml-auto flex items-center gap-4">
         <div className="hidden md:flex flex-col text-right">
-          <span className="text-sm font-medium text-slate-900">
+          <span className="text-sm font-medium text-slate-700">
             {user?.firstname} {user?.lastname}
           </span>
         </div>
