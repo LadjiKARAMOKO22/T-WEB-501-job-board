@@ -60,6 +60,7 @@ export interface OfferRow {
   company_name?: string;
   structure_name?: string;
   company?: string;
+  image?: string | null;
   logo?: string | null;
   city: string;
   contract_type?: ContractType;
@@ -79,6 +80,7 @@ export interface Offer {
   id: number;
   title: string;
   company: string;
+  image: string | null;
   logo: string | null;
   city: string;
   contractType: ContractType;
