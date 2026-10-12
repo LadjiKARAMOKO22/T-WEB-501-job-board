@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { SearchX, ArrowLeft, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,6 +9,8 @@ import {
 } from "@/components/ui/card";
 
 export default function NotFoundPage() {
+  const navigate = useNavigate();
+
   return (
     <div className="min-h-[calc(100vh-64px)] flex items-center justify-center p-4 bg-slate-50">
       <Card className="w-full max-w-md text-center shadow-lg border-0 bg-white">
@@ -30,17 +32,13 @@ export default function NotFoundPage() {
           </p>
         </CardContent>
         <CardFooter className="flex flex-col gap-3 pb-10">
-          <Button asChild className="w-full h-11" size="lg">
-            <Link to="/">
-              <Home className="mr-2 h-4 w-4" />
-              Retour à l'accueil
-            </Link>
+          <Button onClick={() => navigate("/")} className="w-full h-11" size="lg">
+            <Home className="mr-2 h-4 w-4" />
+            Retour à l'accueil
           </Button>
-          <Button asChild variant="outline" className="w-full h-11" size="lg">
-            <button onClick={() => window.history.back()}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Page précédente
-            </button>
+          <Button onClick={() => window.history.back()} variant="outline" className="w-full h-11" size="lg">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Page précédente
           </Button>
         </CardFooter>
       </Card>

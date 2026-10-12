@@ -16,6 +16,7 @@ import { Label } from "../../components/ui/label";
 import { useAuth } from "../../context/AuthContext";
 import { getPasswordValidationError } from "../../lib/passwordValidation";
 import { PasswordRequirements } from "../../components/PasswordRequirements";
+import { ResumeSection } from "./components/ResumeSection";
 
 export default function ProfilePage() {
   const { user, updateUser, logout } = useAuth();
@@ -335,6 +336,9 @@ export default function ProfilePage() {
           </CardFooter>
         </Card>
       </form>
+
+      {/* Gestion des CVs (rôle candidat uniquement) */}
+      {user.role === "STUDENT" && <ResumeSection />}
 
       {/* Modification du mot de passe */}
       <Card className="mt-8">

@@ -6,6 +6,7 @@ const db = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const userRoutes = require("./routes/userRoutes");
+const resumeRoutes = require("./routes/resumeRoutes");
 const path = require("path");
 
 dotenv.config();
@@ -21,6 +22,7 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/resumes", resumeRoutes);
 
 // Static files
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));

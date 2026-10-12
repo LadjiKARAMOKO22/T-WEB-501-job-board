@@ -26,6 +26,10 @@ async function initDatabase() {
     await connection.query(schemaSql);
 
     console.log(" Base de donnees 'job_board' et tables initialisees avec succes !");
+
+    // Exécuter les migrations incrémentales
+    const { runMigrations } = require("./migrate");
+    await runMigrations();
   } catch (error) {
     console.error(" Erreur lors de l'initialisation de la base de donnees :", error.message);
     process.exit(1);
