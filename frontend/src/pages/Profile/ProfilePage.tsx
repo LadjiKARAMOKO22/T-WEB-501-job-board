@@ -14,6 +14,8 @@ import {
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 import { useAuth } from "../../context/AuthContext";
+import { getPasswordValidationError } from "../../lib/passwordValidation";
+import { PasswordRequirements } from "../../components/PasswordRequirements";
 
 export default function ProfilePage() {
   const { user, updateUser, logout } = useAuth();
@@ -110,6 +112,15 @@ export default function ProfilePage() {
     setPasswordError(null);
     setPasswordSuccess(null);
 
+    const passwordValidationError = getPasswordValidationError(
+      passwordData.newPassword,
+    );
+    if (passwordValidationError) {
+      setPasswordError(passwordValidationError);
+      setPasswordLoading(false);
+      return;
+    }
+
     if (passwordData.newPassword !== passwordData.confirmPassword) {
       setPasswordError("Les nouveaux mots de passe ne correspondent pas");
       setPasswordLoading(false);
@@ -181,9 +192,9 @@ export default function ProfilePage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-8">
-        {/* Photo de profil */}
+      <form onSubmit={handleSubmit}>
         <Card>
+          {/* Photo de profil */}
           <CardHeader>
             <CardTitle>Photo de profil</CardTitle>
             <CardDescription>
@@ -229,10 +240,10 @@ export default function ProfilePage() {
               </p>
             </div>
           </CardContent>
-        </Card>
 
-        {/* Informations Personnelles */}
-        <Card>
+          <div className="border-t" />
+
+          {/* Informations Personnelles */}
           <CardHeader>
             <CardTitle>Informations personnelles</CardTitle>
             <CardDescription>
@@ -274,10 +285,10 @@ export default function ProfilePage() {
               />
             </div>
           </CardContent>
-        </Card>
 
-        {/* Coordonnées */}
-        <Card>
+          <div className="border-t" />
+
+          {/* Coordonnées */}
           <CardHeader>
             <CardTitle>Coordonnées</CardTitle>
             <CardDescription>
@@ -307,6 +318,7 @@ export default function ProfilePage() {
               />
             </div>
           </CardContent>
+
           <CardFooter className="flex justify-end border-t pt-6 mt-6">
             <Button
               type="submit"
@@ -343,7 +355,7 @@ export default function ProfilePage() {
               <p className="text-sm font-medium">{passwordSuccess}</p>
             </div>
           )}
-          <form onSubmit={handlePasswordSubmit} className="space-y-6">
+          <form id="passwordForm" onSubmit={handlePasswordSubmit} className="space-y-6">
             <div className="space-y-2">
               <Label htmlFor="currentPassword">Mot de passe actuel</Label>
               <Input
@@ -363,6 +375,7 @@ export default function ProfilePage() {
                   id="newPassword"
                   name="newPassword"
                   type="password"
+                  placeholder="Min. 12 caractères"
                   value={passwordData.newPassword}
                   onChange={handlePasswordChange}
                   required
@@ -376,6 +389,7 @@ export default function ProfilePage() {
                   id="confirmPassword"
                   name="confirmPassword"
                   type="password"
+                  placeholder="Confirmez le nouveau mot de passe"
                   value={passwordData.confirmPassword}
                   onChange={handlePasswordChange}
                   required
@@ -383,46 +397,46 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            <div className="flex justify-end border-t pt-6 mt-6">
-              <Button
-                type="submit"
-                disabled={passwordLoading}
-                className="flex items-center gap-2 bg-brand hover:bg-brand-dark text-white cursor-pointer"
-              >
-                {passwordLoading ? (
-                  <Loader2 className="animate-spin" size={16} />
-                ) : (
-                  <Save size={16} />
-                )}
-                {passwordLoading
-                  ? "Mise à jour..."
-                  : "Modifier le mot de passe"}
-              </Button>
-            </div>
+            {/* Bloc des exigences du mot de passe */}
+            <PasswordRequirements password={passwordData.newPassword} />
           </form>
         </CardContent>
+        <CardFooter className="flex justify-end border-t pt-6 mt-6 ">
+          <Button
+            type="submit"
+            form="passwordForm"
+            disabled={passwordLoading}
+            className="flex items-center gap-2 bg-brand hover:bg-brand-dark text-white cursor-pointer"
+          >
+            {passwordLoading ? (
+              <Loader2 className="animate-spin" size={16} />
+            ) : (
+              <Save size={16} />
+            )}
+            {passwordLoading ? "Mise à jour..." : "Modifier le mot de passe"}
+          </Button>
+        </CardFooter>
       </Card>
 
       {/* Zone Danger */}
-      <Card className="mt-8 border-red-100">
+      <Card className="mt-8 border border-red-200">
         <CardHeader>
-          <CardTitle className="text-red-600">Zone dangereuse</CardTitle>
+          <CardTitle>Zone dangereuse</CardTitle>
           <CardDescription>
             Une fois votre compte supprimé, vous ne pourrez pas revenir en
             arrière. Veuillez être certain de votre choix.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex justify-end">
+        <CardFooter className="flex justify-end border-t pt-6 mt-6 ">
           <Button
             type="button"
-            variant="destructive"
             onClick={handleDeleteAccount}
-            className="flex gap-2 cursor-pointer"
+            className="flex gap-2 cursor-pointer bg-red-500 hover:bg-red-600 text-white"
           >
             <Trash2 size={16} />
             Supprimer mon compte définitivement
           </Button>
-        </CardContent>
+        </CardFooter>
       </Card>
     </div>
   );

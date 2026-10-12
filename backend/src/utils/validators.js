@@ -1,10 +1,33 @@
+function validatePassword(password) {
+  if (!password || typeof password !== "string") {
+    return "Le mot de passe est requis.";
+  }
+  if (password.length < 12) {
+    return "Le mot de passe doit contenir au moins 12 caractères.";
+  }
+  if (!/[A-Z]/.test(password)) {
+    return "Le mot de passe doit contenir au moins une lettre majuscule.";
+  }
+  if (!/[a-z]/.test(password)) {
+    return "Le mot de passe doit contenir au moins une lettre minuscule.";
+  }
+  if (!/[0-9]/.test(password)) {
+    return "Le mot de passe doit contenir au moins un chiffre.";
+  }
+  if (!/[^A-Za-z0-9]/.test(password)) {
+    return "Le mot de passe doit contenir au moins un caractère spécial (@, ., !, etc.).";
+  }
+  return null; // Pas d'erreur
+}
+
 function validateRegisterInput(data) {
   const { firstname, lastname, email, password } = data;
   if (!firstname || !lastname || !email || !password) {
     return "Veuillez remplir tous les champs obligatoires.";
   }
-  if (password.length < 6) {
-    return "Le mot de passe doit contenir au moins 6 caractères.";
+  const passwordError = validatePassword(password);
+  if (passwordError) {
+    return passwordError;
   }
   return null; // Pas d'erreur
 }
@@ -18,6 +41,8 @@ function validateLoginInput(data) {
 }
 
 module.exports = {
+  validatePassword,
   validateRegisterInput,
   validateLoginInput,
 };
+
