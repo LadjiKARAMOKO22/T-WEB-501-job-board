@@ -58,6 +58,15 @@ async function loginUser(email, password) {
     throw error;
   }
 
+  if (user.banned_until && new Date(user.banned_until) > new Date()) {
+    const banDate = new Date(user.banned_until);
+    const isPermanent = banDate.getFullYear() > 2090;
+    const dateStr = isPermanent ? "" : ` jusqu'au ${banDate.toLocaleDateString("fr-FR")}`;
+    const error = new Error(`Votre compte est suspendu${dateStr}. Motif : ${user.ban_reason || 'Non spécifié'}`);
+    error.status = 403;
+    throw error;
+  }
+
   const token = jwt.sign(
     {
       id: user.id,

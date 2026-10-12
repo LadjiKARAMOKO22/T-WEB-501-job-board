@@ -125,7 +125,8 @@ export interface AdminUser {
   lastname: string;
   email: string;
   date?: string;
-  status?: string;
+  banned_until?: string | null;
+  ban_reason?: string | null;
 }
 
 export interface AdminCompany {
@@ -135,5 +136,6 @@ export interface AdminCompany {
   email: string;
   date?: string;
   offers?: number;
-  status?: string;
+  banned_until?: string | null;
+  ban_reason?: string | null;
 }
