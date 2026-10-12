@@ -18,6 +18,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { AxiosError } from "axios";
 import type { UserRole } from "../../types";
+import { getPasswordValidationError } from "../../lib/passwordValidation";
+import { PasswordRequirements } from "../../components/PasswordRequirements";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -55,8 +57,11 @@ export default function RegisterPage() {
       return;
     }
 
-    if (formData.password.length < 6) {
-      setErrorMessage("Le mot de passe doit comporter au moins 6 caractères.");
+    const passwordValidationError = getPasswordValidationError(
+      formData.password,
+    );
+    if (passwordValidationError) {
+      setErrorMessage(passwordValidationError);
       return;
     }
 
@@ -164,7 +169,10 @@ export default function RegisterPage() {
                 <div className="grid grid-cols-2 gap-3 ">
                   <div
                     onClick={() =>
-                      setFormData((prev) => ({ ...prev, role: "STUDENT" as UserRole }))
+                      setFormData((prev) => ({
+                        ...prev,
+                        role: "STUDENT" as UserRole,
+                      }))
                     }
                     className={`cursor-pointer rounded-lg border-2 p-3 text-center transition-all ${
                       formData.role === "STUDENT"
@@ -176,7 +184,10 @@ export default function RegisterPage() {
                   </div>
                   <div
                     onClick={() =>
-                      setFormData((prev) => ({ ...prev, role: "RECRUITER" as UserRole }))
+                      setFormData((prev) => ({
+                        ...prev,
+                        role: "RECRUITER" as UserRole,
+                      }))
                     }
                     className={`cursor-pointer rounded-lg border-2 p-3 text-center transition-all ${
                       formData.role === "RECRUITER"
@@ -277,7 +288,7 @@ export default function RegisterPage() {
                     id="password"
                     name="password"
                     type={showPassword ? "text" : "password"}
-                    placeholder="Min. 6 caractères"
+                    placeholder="Min. 12 caractères (majuscule, minuscule, chiffre, symbole)"
                     value={formData.password}
                     onChange={handleChange}
                     className="pl-10 pr-10"
@@ -295,6 +306,11 @@ export default function RegisterPage() {
                     )}
                   </button>
                 </div>
+                {/* Bloc des exigences du mot de passe */}
+                <PasswordRequirements
+                  password={formData.password}
+                  showWhenEmpty={true}
+                />
               </div>
 
               <div className="pt-2">

@@ -1,6 +1,6 @@
 const adminService = require("../services/adminService");
+const userRepository = require("../repositories/userRepository");
 
-// Récupérer les candidats (role = STUDENT)
 async function getStudents(req, res) {
   try {
     const students = await adminService.getAllStudents();
@@ -11,7 +11,6 @@ async function getStudents(req, res) {
   }
 }
 
-// Récupérer les entreprises/recruteurs (role = RECRUITER)
 async function getRecruiters(req, res) {
   try {
     const recruiters = await adminService.getAllRecruiters();
@@ -22,7 +21,54 @@ async function getRecruiters(req, res) {
   }
 }
 
+async function getUser(req, res) {
+  try {
+    const id = req.params.id;
+    const user = await userRepository.findUserById(id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+    return res.status(200).json({ user });
+  } catch (error) {
+    return res.status(500).json({ message: "Erreur serveur." });
+  }
+}
+
+async function updateUser(req, res) {
+  try {
+    const id = req.params.id;
+    const updateData = req.body;
+    
+    // Cleanup empty strings
+    Object.keys(updateData).forEach(key => {
+        if (updateData[key] === "undefined" || updateData[key] === "") {
+            updateData[key] = null;
+        }
+    });
+    
+    const success = await userRepository.updateUser(id, updateData);
+    if (!success) return res.status(404).json({ message: "User not found or nothing updated" });
+    
+    const user = await userRepository.findUserById(id);
+    return res.status(200).json({ user });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+}
+
+async function deleteUser(req, res) {
+  try {
+    const id = req.params.id;
+    const success = await userRepository.deleteUser(id);
+    if (!success) return res.status(404).json({ message: "User not found" });
+    return res.status(200).json({ message: "Deleted successfully" });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+}
+
 module.exports = {
   getStudents,
   getRecruiters,
+  getUser,
+  updateUser,
+  deleteUser
 };

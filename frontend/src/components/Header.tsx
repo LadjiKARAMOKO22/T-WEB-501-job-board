@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Briefcase, Menu, X, User } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 
 const links = [
   { label: "Offres d’emploi", href: "#offres" },
@@ -11,6 +12,7 @@ const links = [
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const { isAuthenticated, logout } = useAuth();
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
@@ -38,18 +40,37 @@ export default function Header() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          <Link
-            to="/login"
-            className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
-          >
-            <User size={16} /> Se connecter
-          </Link>
-          <Link
-            to="/register"
-            className="rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
-          >
-            Créer un compte
-          </Link>
+          {isAuthenticated ? (
+            <>
+              <Link
+                to="/profile"
+                className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                <User size={16} /> Profil
+              </Link>
+              <button
+                onClick={logout}
+                className="rounded-full bg-slate-200 px-5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-300"
+              >
+                Déconnexion
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                <User size={16} /> Se connecter
+              </Link>
+              <Link
+                to="/register"
+                className="rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
+              >
+                Créer un compte
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -73,19 +94,44 @@ export default function Header() {
               {l.label}
             </a>
           ))}
-          <div className="mt-3 flex gap-3">
-            <Link
-              to="/login"
-              className="flex-1 rounded-full border border-slate-300 py-2 text-center text-sm font-semibold"
-            >
-              Se connecter
-            </Link>
-            <Link
-              to="/register"
-              className="flex-1 rounded-full bg-brand py-2 text-center text-sm font-semibold text-white"
-            >
-              Créer un compte
-            </Link>
+          <div className="mt-3 flex gap-3 flex-col sm:flex-row">
+            {isAuthenticated ? (
+              <>
+                <Link
+                  to="/profile"
+                  onClick={() => setOpen(false)}
+                  className="flex-1 rounded-full border border-slate-300 py-2 text-center text-sm font-semibold"
+                >
+                  Profil
+                </Link>
+                <button
+                  onClick={() => {
+                    logout();
+                    setOpen(false);
+                  }}
+                  className="flex-1 rounded-full bg-slate-200 py-2 text-center text-sm font-semibold text-slate-700"
+                >
+                  Déconnexion
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  onClick={() => setOpen(false)}
+                  className="flex-1 rounded-full border border-slate-300 py-2 text-center text-sm font-semibold"
+                >
+                  Se connecter
+                </Link>
+                <Link
+                  to="/register"
+                  onClick={() => setOpen(false)}
+                  className="flex-1 rounded-full bg-brand py-2 text-center text-sm font-semibold text-white"
+                >
+                  Créer un compte
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}

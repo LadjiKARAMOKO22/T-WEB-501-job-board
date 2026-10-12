@@ -223,8 +223,10 @@ La base de données relationnelle est composée de 4 tables principales :
 | ----------------- | ---------------------------------------------------------------------- |
 | `npm run dev`     | Lance le serveur en mode dev avec rechargement automatique (`nodemon`) |
 | `npm start`       | Lance le serveur avec Node                                             |
-| `npm run db:init` | Exécute `schema.sql` pour créer / réinitialiser les tables MySQL       |
-| `npm run db:seed` | Insère les données initiales (compte Admin par défaut)                 |
+| `npm run db:init`    | Exécute `schema.sql` et toutes les migrations MySQL                    |
+| `npm run db:migrate` | Applique les nouvelles migrations SQL incrémentales                    |
+| `npm run db:make`    | Génère un nouveau fichier de migration (ex: `npm run db:make nom`)     |
+| `npm run db:seed`    | Insère les données initiales (compte Admin par défaut)                 |
 
 ### Frontend (`/frontend`)
 
