@@ -1,4 +1,5 @@
 const userService = require("../services/userService");
+const { validatePassword } = require("../utils/validators");
 
 async function getProfile(req, res) {
   try {
@@ -60,8 +61,9 @@ async function updatePassword(req, res) {
         return res.status(400).json({ message: "Les champs mot de passe actuel et nouveau mot de passe sont requis" });
     }
     
-    if (newPassword.length < 6) {
-        return res.status(400).json({ message: "Le nouveau mot de passe doit contenir au moins 6 caractères" });
+    const passwordError = validatePassword(newPassword);
+    if (passwordError) {
+        return res.status(400).json({ message: passwordError });
     }
 
     await userService.updateUserPassword(userId, currentPassword, newPassword);
