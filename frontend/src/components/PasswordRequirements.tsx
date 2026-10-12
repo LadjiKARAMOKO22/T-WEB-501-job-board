@@ -79,9 +79,7 @@ export function PasswordRequirements({
           <li
             key={req.id}
             className={`flex items-center gap-2 transition-colors ${
-              req.met
-                ? "text-emerald-700 font-medium"
-                : "text-slate-500"
+              req.met ? "text-emerald-700 font-medium" : "text-slate-500"
             }`}
           >
             <span
@@ -91,7 +89,11 @@ export function PasswordRequirements({
                   : "bg-slate-200 text-slate-400"
               }`}
             >
-              {req.met ? <Check className="w-2.5 h-2.5" /> : <X className="w-2.5 h-2.5" />}
+              {req.met ? (
+                <Check className="w-2.5 h-2.5" />
+              ) : (
+                <X className="w-2.5 h-2.5" />
+              )}
             </span>
             <span>{req.label}</span>
           </li>

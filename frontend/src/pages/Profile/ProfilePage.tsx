@@ -363,7 +363,11 @@ export default function ProfilePage() {
               <p className="text-sm font-medium">{passwordSuccess}</p>
             </div>
           )}
-          <form id="passwordForm" onSubmit={handlePasswordSubmit} className="space-y-6">
+          <form
+            id="passwordForm"
+            onSubmit={handlePasswordSubmit}
+            className="space-y-6"
+          >
             <div className="space-y-2">
               <Label htmlFor="currentPassword">Mot de passe actuel</Label>
               <Input

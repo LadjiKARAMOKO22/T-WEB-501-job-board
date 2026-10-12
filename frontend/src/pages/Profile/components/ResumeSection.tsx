@@ -27,11 +27,9 @@ import {
 } from "../../../components/ui/card";
 import type { Resume } from "../../../types";
 
-const SERVER_URL =
-  (import.meta.env.VITE_API_URL || "http://localhost:5001/api").replace(
-    /\/api\/?$/,
-    "",
-  );
+const SERVER_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5001/api"
+).replace(/\/api\/?$/, "");
 
 function formatFileSize(bytes: number): string {
   if (!bytes || bytes <= 0) return "0 Ko";
@@ -62,10 +60,7 @@ export function ResumeSection() {
       const data = await resumeApi.getMyResumes();
       setResumes(data);
     } catch (err: any) {
-      setError(
-        err.response?.data?.message ||
-          "Impossible de charger vos CVs.",
-      );
+      setError(err.response?.data?.message || "Impossible de charger vos CVs.");
     } finally {
       setLoading(false);
     }
@@ -82,7 +77,7 @@ export function ResumeSection() {
     // Vérification de la limite de 5 CVs
     if (resumes.length >= MAX_RESUMES) {
       setError(
-        `Limite atteinte : vous ne pouvez enregistrer que ${MAX_RESUMES} CVs au maximum. Supprimez-en un pour en ajouter un nouveau.`
+        `Limite atteinte : vous ne pouvez enregistrer que ${MAX_RESUMES} CVs au maximum. Supprimez-en un pour en ajouter un nouveau.`,
       );
       return;
     }
@@ -100,7 +95,9 @@ export function ResumeSection() {
 
     // Vérification de la taille max (10 Mo)
     if (file.size > 10 * 1024 * 1024) {
-      setError("Le fichier est trop volumineux. La taille maximale autorisée est de 10 Mo.");
+      setError(
+        "Le fichier est trop volumineux. La taille maximale autorisée est de 10 Mo.",
+      );
       return;
     }
 
@@ -149,7 +146,9 @@ export function ResumeSection() {
     setIsDragging(false);
 
     if (hasReachedLimit) {
-      setError(`Vous avez déjà atteint le quota maximal de ${MAX_RESUMES} CVs.`);
+      setError(
+        `Vous avez déjà atteint le quota maximal de ${MAX_RESUMES} CVs.`,
+      );
       return;
     }
 
@@ -176,8 +175,7 @@ export function ResumeSection() {
       setTimeout(() => setSuccess(null), 3000);
     } catch (err: any) {
       setError(
-        err.response?.data?.message ||
-          "Erreur lors de la suppression du CV.",
+        err.response?.data?.message || "Erreur lors de la suppression du CV.",
       );
     } finally {
       setDeletingId(null);
@@ -193,7 +191,8 @@ export function ResumeSection() {
               Gestion de mes CVs
             </CardTitle>
             <CardDescription className="text-slate-500 mt-1">
-              Vous pouvez stocker jusqu'à {MAX_RESUMES} CVs pour adapter vos candidatures selon les offres.
+              Vous pouvez stocker jusqu'à {MAX_RESUMES} CVs pour adapter vos
+              candidatures selon les offres.
             </CardDescription>
           </div>
           <div className="flex items-center gap-2">
@@ -233,7 +232,7 @@ export function ResumeSection() {
           onClick={() => {
             if (hasReachedLimit) {
               setError(
-                `Quota de ${MAX_RESUMES} CVs atteint. Veuillez supprimer un CV ci-dessous pour en ajouter un nouveau.`
+                `Quota de ${MAX_RESUMES} CVs atteint. Veuillez supprimer un CV ci-dessous pour en ajouter un nouveau.`,
               );
               return;
             }
@@ -284,7 +283,11 @@ export function ResumeSection() {
                   "Supprimez un CV existant ci-dessous pour pouvoir en déposer un nouveau."
                 ) : (
                   <>
-                    Format <span className="font-semibold text-brand">PDF uniquement</span> • Taille maximale : 10 Mo •{" "}
+                    Format{" "}
+                    <span className="font-semibold text-brand">
+                      PDF uniquement
+                    </span>{" "}
+                    • Taille maximale : 10 Mo •{" "}
                     <span className="font-medium text-slate-700">
                       {MAX_RESUMES - resumes.length} emplacement(s) restant(s)
                     </span>
@@ -325,21 +328,21 @@ export function ResumeSection() {
                 Aucun CV enregistré pour le moment.
               </p>
               <p className="text-xs text-slate-400 mt-1">
-                Déposez votre CV ci-dessus au format PDF pour pouvoir le sélectionner lors de vos candidatures.
+                Déposez votre CV ci-dessus au format PDF pour pouvoir le
+                sélectionner lors de vos candidatures.
               </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-3">
               {resumes.map((resume) => {
                 const fileUrl = `${SERVER_URL}${resume.file_path}`;
-                const formattedDate = new Date(resume.created_at).toLocaleDateString(
-                  "fr-FR",
-                  {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                  },
-                );
+                const formattedDate = new Date(
+                  resume.created_at,
+                ).toLocaleDateString("fr-FR", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                });
 
                 return (
                   <Attachment

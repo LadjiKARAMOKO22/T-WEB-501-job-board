@@ -32,11 +32,20 @@ export default function NotFoundPage() {
           </p>
         </CardContent>
         <CardFooter className="flex flex-col gap-3 pb-10">
-          <Button onClick={() => navigate("/")} className="w-full h-11" size="lg">
+          <Button
+            onClick={() => navigate("/")}
+            className="w-full h-11"
+            size="lg"
+          >
             <Home className="mr-2 h-4 w-4" />
             Retour à l'accueil
           </Button>
-          <Button onClick={() => window.history.back()} variant="outline" className="w-full h-11" size="lg">
+          <Button
+            onClick={() => window.history.back()}
+            variant="outline"
+            className="w-full h-11"
+            size="lg"
+          >
             <ArrowLeft className="mr-2 h-4 w-4" />
             Page précédente
           </Button>
