@@ -11,20 +11,21 @@ export const resumeApi = {
     const formData = new FormData();
     formData.append("resume", file);
 
-    const response = await axiosClient.post<{ message: string; resume: Resume }>(
-      "/resumes",
-      formData,
-      {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      }
-    );
+    const response = await axiosClient.post<{
+      message: string;
+      resume: Resume;
+    }>("/resumes", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
     return response.data.resume;
   },
 
   deleteResume: async (id: number): Promise<{ message: string }> => {
-    const response = await axiosClient.delete<{ message: string }>(`/resumes/${id}`);
+    const response = await axiosClient.delete<{ message: string }>(
+      `/resumes/${id}`,
+    );
     return response.data;
   },
 };

@@ -70,7 +70,10 @@ export function DeleteAccountModal({
       : `Cette action est irréversible. Le compte ${userName ? `de ${userName}` : "de cet utilisateur"} et toutes ses données associées seront définitivement supprimés.`);
 
   return (
-    <AlertDialog open={isOpen} onOpenChange={(open) => !isDeleting && !open && onClose()}>
+    <AlertDialog
+      open={isOpen}
+      onOpenChange={(open) => !isDeleting && !open && onClose()}
+    >
       <AlertDialogContent className="max-w-md w-full p-6 bg-white rounded-2xl shadow-xl border border-slate-200">
         <AlertDialogHeader className="sm:text-left text-left gap-3">
           <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
@@ -87,14 +90,21 @@ export function DeleteAccountModal({
         </AlertDialogHeader>
 
         <div className="space-y-3 my-2 pt-2 border-t border-slate-100">
-          <Label htmlFor="delete-confirm-input" className="text-xs font-semibold text-slate-700">
-            Pour confirmer, veuillez saisir <span className="font-mono font-bold text-red-600">DELETE</span> ci-dessous :
+          <Label
+            htmlFor="delete-confirm-input"
+            className="text-xs font-semibold text-slate-700"
+          >
+            Pour confirmer, veuillez saisir{" "}
+            <span className="font-mono font-bold text-red-600">DELETE</span>{" "}
+            ci-dessous :
           </Label>
           <Input
             id="delete-confirm-input"
             type="text"
             value={confirmText}
-            onChange={(e: ChangeEvent<HTMLInputElement>) => setConfirmText(e.target.value)}
+            onChange={(e: ChangeEvent<HTMLInputElement>) =>
+              setConfirmText(e.target.value)
+            }
             placeholder="DELETE"
             disabled={isDeleting}
             autoComplete="off"
@@ -123,7 +133,9 @@ export function DeleteAccountModal({
             ) : (
               <Trash2 size={16} />
             )}
-            {isDeleting ? "Suppression en cours..." : "Supprimer définitivement"}
+            {isDeleting
+              ? "Suppression en cours..."
+              : "Supprimer définitivement"}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
