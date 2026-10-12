@@ -64,10 +64,15 @@ CREATE TABLE IF NOT EXISTS `offer` (
 );
 
 -- Table 4: Candidatures
+-- user_id est NULL quand un visiteur postule sans compte : ses coordonnées sont alors stockées ici
 CREATE TABLE IF NOT EXISTS `application` (
 	`id` INTEGER NOT NULL AUTO_INCREMENT,
-	`user_id` INTEGER NOT NULL,
+	`user_id` INTEGER NULL,
 	`offer_id` INTEGER NOT NULL,
+	`firstname` VARCHAR(255) NOT NULL,
+	`lastname` VARCHAR(255) NOT NULL,
+	`email` VARCHAR(255) NOT NULL,
+	`phone` VARCHAR(255),
 	`message` TEXT,
 	`email_sent` BOOLEAN DEFAULT FALSE,
 	`status` ENUM('PENDING', 'ACCEPTED', 'REJECTED') DEFAULT 'PENDING',

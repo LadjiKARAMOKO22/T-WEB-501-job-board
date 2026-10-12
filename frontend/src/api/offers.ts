@@ -8,7 +8,8 @@ export function normalizeOffer(row: OfferRow): Offer {
     id: row.id ?? row.offer_id ?? 0,
     title: row.title,
     company:
-      row.company_name ?? row.structure_name ?? row.company ?? "Entreprise",
+    row.company_name ?? row.structure_name ?? row.company ?? "Entreprise",
+    image: row.image ?? null,
     logo: row.logo ?? null,
     city: row.city,
     contractType: row.contract_type ?? row.contractType ?? "CDI", // CDI | CDD | ALT | STAGE
