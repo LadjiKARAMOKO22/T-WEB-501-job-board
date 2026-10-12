@@ -16,7 +16,11 @@ interface SearchHeroProps {
   onContractChange: (contract: string) => void;
 }
 
-export default function SearchHero({ onSearch, contract, onContractChange }: SearchHeroProps) {
+export default function SearchHero({
+  onSearch,
+  contract,
+  onContractChange,
+}: SearchHeroProps) {
   const [q, setQ] = useState(""); // texte du champ "Quoi ?"
   const [city, setCity] = useState(""); // texte du champ "Où ?"
 
@@ -49,7 +53,9 @@ export default function SearchHero({ onSearch, contract, onContractChange }: Sea
             <Search className="shrink-0 text-brand" size={20} />
             <input
               value={q}
-              onChange={(e: ChangeEvent<HTMLInputElement>) => setQ(e.target.value)}
+              onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                setQ(e.target.value)
+              }
               placeholder="Métier, mot-clé, entreprise…"
               className="w-full bg-transparent outline-none placeholder:text-slate-400"
             />
@@ -61,7 +67,9 @@ export default function SearchHero({ onSearch, contract, onContractChange }: Sea
             <MapPin className="shrink-0 text-brand" size={20} />
             <input
               value={city}
-              onChange={(e: ChangeEvent<HTMLInputElement>) => setCity(e.target.value)}
+              onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                setCity(e.target.value)
+              }
               placeholder="Ville, département…"
               className="w-full bg-transparent outline-none placeholder:text-slate-400"
             />

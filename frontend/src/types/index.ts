@@ -16,6 +16,8 @@ export interface User {
   lastname: string;
   email: string;
   phone?: string;
+  address?: string;
+  profile_picture?: string;
   role: UserRole;
 }
 
@@ -47,6 +49,7 @@ export interface AuthContextValue {
   loading: boolean;
   login: (credentials: LoginCredentials) => Promise<AuthResponse>;
   register: (userData: RegisterData) => Promise<AuthResponse>;
+  updateUser: (user: User) => void;
   logout: () => void;
 }
 
@@ -60,6 +63,7 @@ export interface OfferRow {
   company_name?: string;
   structure_name?: string;
   company?: string;
+  image?: string | null;
   logo?: string | null;
   city: string;
   contract_type?: ContractType;
@@ -79,6 +83,7 @@ export interface Offer {
   id: number;
   title: string;
   company: string;
+  image: string | null;
   logo: string | null;
   city: string;
   contractType: ContractType;
@@ -120,7 +125,8 @@ export interface AdminUser {
   lastname: string;
   email: string;
   date?: string;
-  status?: string;
+  banned_until?: string | null;
+  ban_reason?: string | null;
 }
 
 export interface AdminCompany {
@@ -128,6 +134,19 @@ export interface AdminCompany {
   firstname: string;
   lastname: string;
   email: string;
+  date?: string;
   offers?: number;
-  status?: string;
+  banned_until?: string | null;
+  ban_reason?: string | null;
+}
+
+// ── CV / Resume ───────────────────────────────────
+
+export interface Resume {
+  id: number;
+  user_id: number;
+  original_name: string;
+  file_path: string;
+  file_size: number;
+  created_at: string;
 }

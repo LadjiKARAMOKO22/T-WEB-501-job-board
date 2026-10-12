@@ -12,6 +12,8 @@ import UnauthorizedPage from "./pages/Errors/UnauthorizedPage.jsx";
 
 // Pages protégées
 import AdminPage from "./pages/Admin/AdminPage.jsx";
+import AdminUserPage from "./pages/Admin/AdminUserPage.jsx";
+import ProfilePage from "./pages/Profile/ProfilePage";
 
 export default function App() {
   return (
@@ -26,9 +28,17 @@ export default function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Route>
 
+      {/* Routes protégées (utilisateurs connectés) */}
+      <Route element={<ProtectedRoute />}>
+        <Route element={<MainLayout />}>
+          <Route path="/profile" element={<ProfilePage />} />
+        </Route>
+      </Route>
+
       {/* Routes réservées aux ADMIN (sans layout commun, design propre) */}
       <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
         <Route path="/admin" element={<AdminPage />} />
+        <Route path="/admin/users/:id" element={<AdminUserPage />} />
       </Route>
     </Routes>
   );
