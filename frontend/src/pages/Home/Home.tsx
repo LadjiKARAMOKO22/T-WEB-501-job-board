@@ -1,21 +1,12 @@
+import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext,} from "@/components/ui/carousel";
 import { useEffect, useState } from "react";
-import {
-  Server,
-  Cloud,
-  Code,
-  Headphones,
-  Network,
-  ShieldCheck,
-  ArrowRight,
-  Loader2,
-} from "lucide-react";
+import { Server, Cloud, Code, Headphones, Network, ShieldCheck, ArrowRight, Loader2,} from "lucide-react";
 import SearchHero from "../../components/SearchHero";
 import JobCard from "../../components/JobCard";
+import OfferPreviewCard from "../../components/OfferPreviewCard";
 import Footer from "../../components/Footer";
 import { getOffers } from "../../api/offers";
 import type { Offer, OfferFilters } from "../../types";
-import LatestOffersCarousel from '../../components/Home/LatestOffersCarousel'
-import CitiesCarousel from '../../components/Home/CitiesCarousel'
 
 // Les métiers de la section "Explorez par métier"
 const categories = [
@@ -32,6 +23,7 @@ export default function Home() {
   const [offers, setOffers] = useState<Offer[]>([]);
   const [loading, setLoading] = useState(true);
   const [fromApi, setFromApi] = useState(true);
+  const [selected, setSelected] = useState<Offer | null>(null); // offre ouverte via "Voir l'offre"
 
   // Recharge les offres à chaque changement de filtre
   useEffect(() => {
@@ -85,9 +77,7 @@ export default function Home() {
       </section>
 
       {/* 4. Liste des offres */}
-      
-      <LatestOffersCarousel offers={offers} />
-      <CitiesCarousel />
+
       <main
         id="offres"
         className="mx-auto w-full max-w-5xl flex-1 scroll-mt-20 px-4 py-12"
@@ -131,15 +121,38 @@ export default function Home() {
             Aucune offre ne correspond à votre recherche.
           </p>
         ) : (
-          <div className="space-y-4">
-            {offers.map((o) => (
-              <JobCard key={o.id} offer={o} />
-            ))}
+          <Carousel opts={{ align: "start" }} className="px-12">
+            <CarouselContent>
+              {offers.map((o) => (
+                <CarouselItem key={o.id} className="md:basis-1/2 lg:basis-1/3">
+                  <OfferPreviewCard
+                    offer={o}
+                    onView={() => {
+                      setSelected(o);
+                      // attend le rendu du détail avant de défiler
+                      setTimeout(() =>
+                        document.getElementById("offre-detail")?.scrollIntoView({ behavior: "smooth" })
+                      );
+                    }}
+                  />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious />
+            <CarouselNext />
+          </Carousel>
+        )}
+
+        {/* Détail de l'offre choisie : description, "En savoir plus", "Postuler" */}
+        {selected && (
+          <div id="offre-detail" className="mt-8 scroll-mt-24">
+            <JobCard key={selected.id} offer={selected} />
           </div>
         )}
       </main>
 
       {/* 5. Recherche par métier */}
+
       <section id="metiers" className="bg-white py-14">
         <div className="mx-auto max-w-5xl px-4">
           <h2 className="text-center text-2xl font-extrabold text-slate-900">
@@ -167,6 +180,7 @@ export default function Home() {
       </section>
 
       {/* 6. Bandeau recruteurs */}
+
       <section className="mx-auto w-full max-w-5xl px-4 py-14">
         <div className="flex flex-col items-center justify-between gap-6 rounded-3xl bg-brand-dark px-8 py-10 text-center md:flex-row md:text-left">
           <div>
@@ -187,6 +201,7 @@ export default function Home() {
       </section>
 
       {/* 7. Bas de page */}
+      
       <Footer />
     </div>
   );
