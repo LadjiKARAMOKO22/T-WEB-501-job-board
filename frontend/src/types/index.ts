@@ -139,3 +139,14 @@ export interface AdminCompany {
   banned_until?: string | null;
   ban_reason?: string | null;
 }
+
+// ── CV / Resume ───────────────────────────────────
+
+export interface Resume {
+  id: number;
+  user_id: number;
+  original_name: string;
+  file_path: string;
+  file_size: number;
+  created_at: string;
+}
