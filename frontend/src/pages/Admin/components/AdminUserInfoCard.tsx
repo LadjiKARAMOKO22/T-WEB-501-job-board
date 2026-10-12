@@ -16,7 +16,11 @@ interface AdminUserInfoCardProps {
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
-export function AdminUserInfoCard({ userData, saving, onChange }: AdminUserInfoCardProps) {
+export function AdminUserInfoCard({
+  userData,
+  saving,
+  onChange,
+}: AdminUserInfoCardProps) {
   return (
     <Card>
       <CardHeader>

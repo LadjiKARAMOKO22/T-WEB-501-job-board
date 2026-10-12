@@ -62,7 +62,7 @@ export default function AdminPage() {
     isOpen: boolean;
     userId: number | null;
     userName?: string;
-    initialType?: 'temporaire' | 'definitif';
+    initialType?: "temporaire" | "definitif";
   }>({
     isOpen: false,
     userId: null,
@@ -112,8 +112,12 @@ export default function AdminPage() {
     });
   };
 
-  const handleBanUser = (id: number, type: 'temporaire' | 'definitif' | 'unban', name?: string) => {
-    if (type === 'unban') {
+  const handleBanUser = (
+    id: number,
+    type: "temporaire" | "definitif" | "unban",
+    name?: string,
+  ) => {
+    if (type === "unban") {
       setDialogConfig({
         isOpen: true,
         title: "Réactiver le compte",
@@ -121,10 +125,15 @@ export default function AdminPage() {
         actionLabel: "Réactiver",
         actionVariant: "default",
         onConfirm: async () => {
-          await adminApi.updateUser(id, { banned_until: null, ban_reason: null });
+          await adminApi.updateUser(id, {
+            banned_until: null,
+            ban_reason: null,
+          });
           await Promise.all([
             queryClient.invalidateQueries({ queryKey: ["admin", "students"] }),
-            queryClient.invalidateQueries({ queryKey: ["admin", "recruiters"] }),
+            queryClient.invalidateQueries({
+              queryKey: ["admin", "recruiters"],
+            }),
           ]);
         },
       });
@@ -139,19 +148,25 @@ export default function AdminPage() {
     });
   };
 
-  const handleConfirmBan = async (durationDays: number | null, reason: string) => {
+  const handleConfirmBan = async (
+    durationDays: number | null,
+    reason: string,
+  ) => {
     if (!banModal.userId) return;
 
     let banned_until: string | null = null;
     if (durationDays === null) {
-      banned_until = '2099-12-31 23:59:59';
+      banned_until = "2099-12-31 23:59:59";
     } else {
       const date = new Date();
       date.setDate(date.getDate() + durationDays);
-      banned_until = date.toISOString().slice(0, 19).replace('T', ' ');
+      banned_until = date.toISOString().slice(0, 19).replace("T", " ");
     }
 
-    await adminApi.updateUser(banModal.userId, { banned_until, ban_reason: reason });
+    await adminApi.updateUser(banModal.userId, {
+      banned_until,
+      ban_reason: reason,
+    });
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["admin", "students"] }),
       queryClient.invalidateQueries({ queryKey: ["admin", "recruiters"] }),
@@ -167,7 +182,9 @@ export default function AdminPage() {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href="/"><Home className="w-4 h-4" /></BreadcrumbLink>
+                <BreadcrumbLink href="/">
+                  <Home className="w-4 h-4" />
+                </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
@@ -177,22 +194,26 @@ export default function AdminPage() {
           </Breadcrumb>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+        <Tabs
+          value={activeTab}
+          onValueChange={setActiveTab}
+          className="space-y-6"
+        >
           <TabsList className="w-full flex justify-start! border-b border-slate-200 bg-transparent! p-0 h-auto rounded-none mb-6 gap-2">
-            <TabsTrigger 
-              value="overview" 
+            <TabsTrigger
+              value="overview"
               className="flex-none! rounded-none! border-0! border-b-2! border-transparent px-4 py-3 font-medium text-slate-500 hover:text-slate-900 data-active:border-black data-active:text-black data-active:shadow-none! data-active:bg-transparent!"
             >
               Vue d'ensemble
             </TabsTrigger>
-            <TabsTrigger 
-              value="users" 
+            <TabsTrigger
+              value="users"
               className="flex-none! rounded-none! border-0! border-b-2! border-transparent px-4 py-3 font-medium text-slate-500 hover:text-slate-900 data-active:border-black data-active:text-black data-active:shadow-none! data-active:bg-transparent!"
             >
               Candidats
             </TabsTrigger>
-            <TabsTrigger 
-              value="companies" 
+            <TabsTrigger
+              value="companies"
               className="flex-none! rounded-none! border-0! border-b-2! border-transparent px-4 py-3 font-medium text-slate-500 hover:text-slate-900 data-active:border-black data-active:text-black data-active:shadow-none! data-active:bg-transparent!"
             >
               Entreprises
@@ -200,20 +221,37 @@ export default function AdminPage() {
           </TabsList>
 
           <TabsContent value="overview" className="space-y-8">
-            <AdminOverviewTab user={user} usersCount={users.length} companiesCount={companies.length} />
+            <AdminOverviewTab
+              user={user}
+              usersCount={users.length}
+              companiesCount={companies.length}
+            />
           </TabsContent>
 
           <TabsContent value="users" className="space-y-4">
-            <AdminUsersTab users={users} onBanUser={handleBanUser} onDeleteUser={handleDeleteUser} />
+            <AdminUsersTab
+              users={users}
+              onBanUser={handleBanUser}
+              onDeleteUser={handleDeleteUser}
+            />
           </TabsContent>
 
           <TabsContent value="companies" className="space-y-4">
-            <AdminCompaniesTab companies={companies} onBanUser={handleBanUser} onDeleteUser={handleDeleteUser} />
+            <AdminCompaniesTab
+              companies={companies}
+              onBanUser={handleBanUser}
+              onDeleteUser={handleDeleteUser}
+            />
           </TabsContent>
         </Tabs>
       </main>
-      
-      <AlertDialog open={dialogConfig.isOpen} onOpenChange={(open: boolean) => setDialogConfig(prev => ({ ...prev, isOpen: open }))}>
+
+      <AlertDialog
+        open={dialogConfig.isOpen}
+        onOpenChange={(open: boolean) =>
+          setDialogConfig((prev) => ({ ...prev, isOpen: open }))
+        }
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{dialogConfig.title}</AlertDialogTitle>
@@ -222,11 +260,17 @@ export default function AdminPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isSubmitting}>Annuler</AlertDialogCancel>
-            <AlertDialogAction 
+            <AlertDialogCancel disabled={isSubmitting}>
+              Annuler
+            </AlertDialogCancel>
+            <AlertDialogAction
               onClick={handleConfirmAction}
               disabled={isSubmitting}
-              className={dialogConfig.actionVariant === "destructive" ? "bg-red-600 hover:bg-red-700 text-white" : ""}
+              className={
+                dialogConfig.actionVariant === "destructive"
+                  ? "bg-red-600 hover:bg-red-700 text-white"
+                  : ""
+              }
             >
               {isSubmitting ? "En cours..." : dialogConfig.actionLabel}
             </AlertDialogAction>

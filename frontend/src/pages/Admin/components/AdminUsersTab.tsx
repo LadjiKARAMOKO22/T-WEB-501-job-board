@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Eye, ShieldAlert, UserX, Trash2, Search, ShieldCheck, MoreHorizontal } from "lucide-react";
+import {
+  Eye,
+  ShieldAlert,
+  UserX,
+  Trash2,
+  Search,
+  ShieldCheck,
+  MoreHorizontal,
+} from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -34,12 +42,12 @@ const ITEMS_PER_PAGE = 5;
 const formatDate = (dateString?: string) => {
   if (!dateString) return "N/A";
   try {
-    return new Intl.DateTimeFormat('fr-FR', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
+    return new Intl.DateTimeFormat("fr-FR", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
     }).format(new Date(dateString));
   } catch (e) {
     return dateString;
@@ -61,34 +69,54 @@ const isBanned = (u: AdminUser) => {
 
 interface AdminUsersTabProps {
   users: AdminUser[];
-  onBanUser: (id: number, type: 'temporaire' | 'definitif' | 'unban', name?: string) => void;
+  onBanUser: (
+    id: number,
+    type: "temporaire" | "definitif" | "unban",
+    name?: string,
+  ) => void;
   onDeleteUser: (id: number, name?: string) => void;
 }
 
-export function AdminUsersTab({ users, onBanUser, onDeleteUser }: AdminUsersTabProps) {
+export function AdminUsersTab({
+  users,
+  onBanUser,
+  onDeleteUser,
+}: AdminUsersTabProps) {
   const [userSearch, setUserSearch] = useState("");
   const [userPage, setUserPage] = useState(1);
 
-  const filteredUsers = users.filter(u => 
-    `${u.firstname} ${u.lastname} ${u.email}`.toLowerCase().includes(userSearch.toLowerCase())
+  const filteredUsers = users.filter((u) =>
+    `${u.firstname} ${u.lastname} ${u.email}`
+      .toLowerCase()
+      .includes(userSearch.toLowerCase()),
   );
   const totalUserPages = Math.ceil(filteredUsers.length / ITEMS_PER_PAGE);
-  const paginatedUsers = filteredUsers.slice((userPage - 1) * ITEMS_PER_PAGE, userPage * ITEMS_PER_PAGE);
+  const paginatedUsers = filteredUsers.slice(
+    (userPage - 1) * ITEMS_PER_PAGE,
+    userPage * ITEMS_PER_PAGE,
+  );
 
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Gestion des candidats</h2>
-          <p className="text-slate-500 text-sm">Consultez et modérez les comptes des utilisateurs inscrits.</p>
+          <h2 className="text-2xl font-bold text-slate-900">
+            Gestion des candidats
+          </h2>
+          <p className="text-slate-500 text-sm">
+            Consultez et modérez les comptes des utilisateurs inscrits.
+          </p>
         </div>
         <div className="relative w-full sm:w-72">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <Input 
-            placeholder="Rechercher un candidat..." 
-            className="pl-9" 
+          <Input
+            placeholder="Rechercher un candidat..."
+            className="pl-9"
             value={userSearch}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setUserSearch(e.target.value); setUserPage(1); }}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+              setUserSearch(e.target.value);
+              setUserPage(1);
+            }}
           />
         </div>
       </div>
@@ -106,92 +134,127 @@ export function AdminUsersTab({ users, onBanUser, onDeleteUser }: AdminUsersTabP
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paginatedUsers.length > 0 ? paginatedUsers.map((u) => {
-                const status = getStatus(u);
-                const fullName = `${u.firstname} ${u.lastname}`.trim();
-                return (
-                  <TableRow key={u.id}>
-                    <TableCell className="font-medium">{fullName}</TableCell>
-                    <TableCell className="text-slate-500">{u.email}</TableCell>
-                    <TableCell className="text-slate-500">{formatDate(u.date)}</TableCell>
-                    <TableCell>
-                      <div className="flex flex-col items-start gap-0.5">
-                        <Badge 
-                          variant={status === "Actif" ? "default" : "secondary"} 
-                          className={status === "Actif" ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200" : (status === "Banni" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700")}
-                          title={u.banned_until ? `Jusqu'au : ${formatDate(u.banned_until)}` : undefined}
-                        >
-                          {status}
-                        </Badge>
-                        {u.ban_reason && (
-                          <span className="text-[11px] text-slate-500 max-w-[140px] truncate" title={u.ban_reason}>
-                            {u.ban_reason}
-                          </span>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end items-center gap-1">
-                        <Link
-                          to={`/admin/users/${u.id}`}
-                          className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
-                          title="Voir profil"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </Link>
-
-                        <DropdownMenu>
-                          <DropdownMenuTrigger
-                            type="button"
-                            className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors cursor-pointer focus:outline-none"
-                            title="Actions de modération"
+              {paginatedUsers.length > 0 ? (
+                paginatedUsers.map((u) => {
+                  const status = getStatus(u);
+                  const fullName = `${u.firstname} ${u.lastname}`.trim();
+                  return (
+                    <TableRow key={u.id}>
+                      <TableCell className="font-medium">{fullName}</TableCell>
+                      <TableCell className="text-slate-500">
+                        {u.email}
+                      </TableCell>
+                      <TableCell className="text-slate-500">
+                        {formatDate(u.date)}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-col items-start gap-0.5">
+                          <Badge
+                            variant={
+                              status === "Actif" ? "default" : "secondary"
+                            }
+                            className={
+                              status === "Actif"
+                                ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
+                                : status === "Banni"
+                                  ? "bg-red-100 text-red-700"
+                                  : "bg-amber-100 text-amber-700"
+                            }
+                            title={
+                              u.banned_until
+                                ? `Jusqu'au : ${formatDate(u.banned_until)}`
+                                : undefined
+                            }
                           >
-                            <MoreHorizontal className="w-4 h-4" />
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-52 p-1 bg-white border border-slate-200 shadow-md rounded-lg">
-                            {isBanned(u) ? (
+                            {status}
+                          </Badge>
+                          {u.ban_reason && (
+                            <span
+                              className="text-[11px] text-slate-500 max-w-[140px] truncate"
+                              title={u.ban_reason}
+                            >
+                              {u.ban_reason}
+                            </span>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end items-center gap-1">
+                          <Link
+                            to={`/admin/users/${u.id}`}
+                            className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
+                            title="Voir profil"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </Link>
+
+                          <DropdownMenu>
+                            <DropdownMenuTrigger
+                              type="button"
+                              className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors cursor-pointer focus:outline-none"
+                              title="Actions de modération"
+                            >
+                              <MoreHorizontal className="w-4 h-4" />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              align="end"
+                              className="w-52 p-1 bg-white border border-slate-200 shadow-md rounded-lg"
+                            >
+                              {isBanned(u) ? (
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    onBanUser(u.id, "unban", fullName)
+                                  }
+                                  className="cursor-pointer"
+                                >
+                                  <ShieldCheck className="w-4 h-4 mr-2" />
+                                  Réactiver le compte
+                                </DropdownMenuItem>
+                              ) : (
+                                <>
+                                  <DropdownMenuItem
+                                    onClick={() =>
+                                      onBanUser(u.id, "temporaire", fullName)
+                                    }
+                                    className="cursor-pointer"
+                                  >
+                                    <ShieldAlert className="w-4 h-4 mr-2" />
+                                    Suspendre le compte
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    onClick={() =>
+                                      onBanUser(u.id, "definitif", fullName)
+                                    }
+                                    className="cursor-pointer"
+                                  >
+                                    <UserX className="w-4 h-4 mr-2" />
+                                    Bannir définitivement
+                                  </DropdownMenuItem>
+                                </>
+                              )}
+                              <DropdownMenuSeparator />
                               <DropdownMenuItem
-                                onClick={() => onBanUser(u.id, "unban", fullName)}
+                                onClick={() => onDeleteUser(u.id, fullName)}
                                 className="cursor-pointer"
                               >
-                                <ShieldCheck className="w-4 h-4 mr-2" />
-                                Réactiver le compte
+                                <Trash2 className="w-4 h-4 mr-2" />
+                                Supprimer le compte
                               </DropdownMenuItem>
-                            ) : (
-                              <>
-                                <DropdownMenuItem
-                                  onClick={() => onBanUser(u.id, "temporaire", fullName)}
-                                  className="cursor-pointer"
-                                >
-                                  <ShieldAlert className="w-4 h-4 mr-2" />
-                                  Suspendre le compte
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onClick={() => onBanUser(u.id, "definitif", fullName)}
-                                  className="cursor-pointer"
-                                >
-                                  <UserX className="w-4 h-4 mr-2" />
-                                  Bannir définitivement
-                                </DropdownMenuItem>
-                              </>
-                            )}
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                              onClick={() => onDeleteUser(u.id, fullName)}
-                              className="cursor-pointer"
-                            >
-                              <Trash2 className="w-4 h-4 mr-2" />
-                              Supprimer le compte
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                );
-              }) : (
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              ) : (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center py-6 text-slate-500">Aucun candidat trouvé.</TableCell>
+                  <TableCell
+                    colSpan={5}
+                    className="text-center py-6 text-slate-500"
+                  >
+                    Aucun candidat trouvé.
+                  </TableCell>
                 </TableRow>
               )}
             </TableBody>
@@ -203,17 +266,38 @@ export function AdminUsersTab({ users, onBanUser, onDeleteUser }: AdminUsersTabP
         <Pagination>
           <PaginationContent>
             <PaginationItem>
-              <PaginationPrevious href="#" onClick={(e: React.MouseEvent) => { e.preventDefault(); setUserPage(p => Math.max(1, p - 1)); }} />
+              <PaginationPrevious
+                href="#"
+                onClick={(e: React.MouseEvent) => {
+                  e.preventDefault();
+                  setUserPage((p) => Math.max(1, p - 1));
+                }}
+              />
             </PaginationItem>
             {[...Array(Math.max(1, totalUserPages))].map((_, i) => (
               <PaginationItem key={i}>
-                <PaginationLink href="#" isActive={userPage === i + 1} onClick={(e: React.MouseEvent) => { e.preventDefault(); setUserPage(i + 1); }}>
+                <PaginationLink
+                  href="#"
+                  isActive={userPage === i + 1}
+                  onClick={(e: React.MouseEvent) => {
+                    e.preventDefault();
+                    setUserPage(i + 1);
+                  }}
+                >
                   {i + 1}
                 </PaginationLink>
               </PaginationItem>
             ))}
             <PaginationItem>
-              <PaginationNext href="#" onClick={(e: React.MouseEvent) => { e.preventDefault(); setUserPage(p => Math.min(Math.max(1, totalUserPages), p + 1)); }} />
+              <PaginationNext
+                href="#"
+                onClick={(e: React.MouseEvent) => {
+                  e.preventDefault();
+                  setUserPage((p) =>
+                    Math.min(Math.max(1, totalUserPages), p + 1),
+                  );
+                }}
+              />
             </PaginationItem>
           </PaginationContent>
         </Pagination>

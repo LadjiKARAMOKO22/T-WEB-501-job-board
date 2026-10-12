@@ -1,6 +1,12 @@
 import api from "./axiosClient";
 import { mockOffers } from "../data/mockOffers";
-import type { OfferRow, Offer, OfferFilters, GetOffersResult, ApplicationPayload } from "../types";
+import type {
+  OfferRow,
+  Offer,
+  OfferFilters,
+  GetOffersResult,
+  ApplicationPayload,
+} from "../types";
 
 // Convertit une ligne SQL (offer + structure) en objet utilisé par le front
 export function normalizeOffer(row: OfferRow): Offer {
@@ -24,7 +30,9 @@ export function normalizeOffer(row: OfferRow): Offer {
 }
 
 // GET /api/offers -> liste des annonces
-export async function getOffers(params: OfferFilters = {}): Promise<GetOffersResult> {
+export async function getOffers(
+  params: OfferFilters = {},
+): Promise<GetOffersResult> {
   try {
     const { data } = await api.get("/offers", { params });
     return { offers: data.map(normalizeOffer), fromApi: true };
@@ -34,7 +42,9 @@ export async function getOffers(params: OfferFilters = {}): Promise<GetOffersRes
 }
 
 // GET /api/offers/:id -> détail ("En savoir plus")
-export async function getOfferById(id: string | number): Promise<Offer | undefined> {
+export async function getOfferById(
+  id: string | number,
+): Promise<Offer | undefined> {
   try {
     const { data } = await api.get(`/offers/${id}`);
     return normalizeOffer(data);
@@ -50,7 +60,11 @@ export async function applyToOffer(payload: ApplicationPayload) {
 }
 
 // Filtre les offres de démo
-function filterMock({ q = "", city = "", contract = "" }: OfferFilters): Offer[] {
+function filterMock({
+  q = "",
+  city = "",
+  contract = "",
+}: OfferFilters): Offer[] {
   const s = (v: string) => (v || "").toLowerCase();
   return (mockOffers as Offer[]).filter(
     (o) =>

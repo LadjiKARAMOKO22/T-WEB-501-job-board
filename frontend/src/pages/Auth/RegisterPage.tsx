@@ -164,7 +164,10 @@ export default function RegisterPage() {
                 <div className="grid grid-cols-2 gap-3 ">
                   <div
                     onClick={() =>
-                      setFormData((prev) => ({ ...prev, role: "STUDENT" as UserRole }))
+                      setFormData((prev) => ({
+                        ...prev,
+                        role: "STUDENT" as UserRole,
+                      }))
                     }
                     className={`cursor-pointer rounded-lg border-2 p-3 text-center transition-all ${
                       formData.role === "STUDENT"
@@ -176,7 +179,10 @@ export default function RegisterPage() {
                   </div>
                   <div
                     onClick={() =>
-                      setFormData((prev) => ({ ...prev, role: "RECRUITER" as UserRole }))
+                      setFormData((prev) => ({
+                        ...prev,
+                        role: "RECRUITER" as UserRole,
+                      }))
                     }
                     className={`cursor-pointer rounded-lg border-2 p-3 text-center transition-all ${
                       formData.role === "RECRUITER"
