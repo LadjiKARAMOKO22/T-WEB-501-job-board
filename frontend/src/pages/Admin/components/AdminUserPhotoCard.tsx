@@ -14,13 +14,18 @@ interface AdminUserPhotoCardProps {
   onRemoveImage: () => void;
 }
 
-export function AdminUserPhotoCard({ userData, imageBaseUrl, onRemoveImage }: AdminUserPhotoCardProps) {
+export function AdminUserPhotoCard({
+  userData,
+  imageBaseUrl,
+  onRemoveImage,
+}: AdminUserPhotoCardProps) {
   return (
     <Card>
       <CardHeader>
         <CardTitle>Photo de profil</CardTitle>
         <CardDescription>
-          Vous pouvez retirer la photo de profil de l'utilisateur si elle est inappropriée.
+          Vous pouvez retirer la photo de profil de l'utilisateur si elle est
+          inappropriée.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex items-center gap-6">

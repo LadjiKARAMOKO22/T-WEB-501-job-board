@@ -19,7 +19,11 @@ const categories = [
 ];
 
 export default function Home() {
-  const [filters, setFilters] = useState<OfferFilters>({ q: "", city: "", contract: "" });
+  const [filters, setFilters] = useState<OfferFilters>({
+    q: "",
+    city: "",
+    contract: "",
+  });
   const [offers, setOffers] = useState<Offer[]>([]);
   const [loading, setLoading] = useState(true);
   const [fromApi, setFromApi] = useState(true);

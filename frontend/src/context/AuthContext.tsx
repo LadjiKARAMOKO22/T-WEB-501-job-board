@@ -1,6 +1,18 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  type ReactNode,
+} from "react";
 import authApi from "../api/authApi";
-import type { User, LoginCredentials, RegisterData, AuthResponse, AuthContextValue } from "../types";
+import type {
+  User,
+  LoginCredentials,
+  RegisterData,
+  AuthResponse,
+  AuthContextValue,
+} from "../types";
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -37,7 +49,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(data.user);
         localStorage.setItem("user", JSON.stringify(data.user));
       } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : "Unknown error";
+        const message =
+          error instanceof Error ? error.message : "Unknown error";
         console.warn("Session expirée ou invalide :", message);
         logout();
       } finally {
@@ -48,7 +61,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     verifyToken();
   }, []);
 
-  const login = async (credentials: LoginCredentials): Promise<AuthResponse> => {
+  const login = async (
+    credentials: LoginCredentials,
+  ): Promise<AuthResponse> => {
     const data = await authApi.login(credentials);
     localStorage.setItem("token", data.token);
     localStorage.setItem("user", JSON.stringify(data.user));

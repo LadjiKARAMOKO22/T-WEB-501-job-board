@@ -7,13 +7,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
-import {
-  AlertCircle,
-  ArrowLeft,
-  Home,
-  Save,
-  ShieldCheck,
-} from "lucide-react";
+import { AlertCircle, ArrowLeft, Home, Save, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { adminApi } from "../../api/adminApi";
@@ -170,15 +164,15 @@ export default function AdminUserPage() {
         )}
 
         <form onSubmit={handleSave} className="space-y-6">
-          <AdminUserPhotoCard 
-            userData={userData} 
-            imageBaseUrl={IMAGE_BASE_URL} 
-            onRemoveImage={handleRemoveImage} 
+          <AdminUserPhotoCard
+            userData={userData}
+            imageBaseUrl={IMAGE_BASE_URL}
+            onRemoveImage={handleRemoveImage}
           />
-          <AdminUserInfoCard 
-            userData={userData} 
-            saving={saving} 
-            onChange={handleChange} 
+          <AdminUserInfoCard
+            userData={userData}
+            saving={saving}
+            onChange={handleChange}
           />
         </form>
       </main>

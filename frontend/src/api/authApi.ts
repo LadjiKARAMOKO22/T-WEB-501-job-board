@@ -1,5 +1,10 @@
 import axiosClient from "./axiosClient";
-import type { LoginCredentials, RegisterData, AuthResponse, User } from "../types";
+import type {
+  LoginCredentials,
+  RegisterData,
+  AuthResponse,
+  User,
+} from "../types";
 
 export const authApi = {
   // Connexion

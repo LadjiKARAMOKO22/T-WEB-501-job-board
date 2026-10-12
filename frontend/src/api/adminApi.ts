@@ -24,5 +24,5 @@ export const adminApi = {
   deleteUser: async (id: number | string) => {
     const response = await axiosClient.delete(`/admin/users/${id}`);
     return response.data;
-  }
+  },
 };

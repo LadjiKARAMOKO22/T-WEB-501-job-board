@@ -23,7 +23,7 @@ export default function ApplyForm({ offerId, onCancel }: ApplyFormProps) {
   const [status, setStatus] = useState<Status>("idle");
 
   // Met à jour le bon champ grâce à l'attribut "name" de l'input
-  const update = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => 
+  const update = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm({ ...form, [e.target.name]: e.target.value });
 
   const submit = async (e: SubmitEvent<HTMLFormElement>) => {

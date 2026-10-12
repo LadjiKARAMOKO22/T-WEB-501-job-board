@@ -5,7 +5,7 @@ export const userApi = {
     const response = await axiosClient.get("/users/profile");
     return response.data;
   },
-  
+
   updateProfile: async (formData: FormData) => {
     const response = await axiosClient.put("/users/profile", formData, {
       headers: {
@@ -14,12 +14,15 @@ export const userApi = {
     });
     return response.data;
   },
-  
-  updatePassword: async (data: { currentPassword: string; newPassword: string }) => {
+
+  updatePassword: async (data: {
+    currentPassword: string;
+    newPassword: string;
+  }) => {
     const response = await axiosClient.put("/users/profile/password", data);
     return response.data;
   },
-  
+
   deleteAccount: async () => {
     const response = await axiosClient.delete("/users/profile");
     return response.data;

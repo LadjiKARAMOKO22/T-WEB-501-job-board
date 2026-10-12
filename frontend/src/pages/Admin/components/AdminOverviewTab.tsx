@@ -1,4 +1,11 @@
-import { ShieldCheck, Users, Briefcase, BarChart3, Settings, type LucideIcon } from "lucide-react";
+import {
+  ShieldCheck,
+  Users,
+  Briefcase,
+  BarChart3,
+  Settings,
+  type LucideIcon,
+} from "lucide-react";
 import {
   Card,
   CardContent,
@@ -21,7 +28,11 @@ interface AdminOverviewTabProps {
   companiesCount: number;
 }
 
-export function AdminOverviewTab({ user, usersCount, companiesCount }: AdminOverviewTabProps) {
+export function AdminOverviewTab({
+  user,
+  usersCount,
+  companiesCount,
+}: AdminOverviewTabProps) {
   const stats: StatCard[] = [
     {
       label: "Candidats inscrits",
@@ -62,9 +73,12 @@ export function AdminOverviewTab({ user, usersCount, companiesCount }: AdminOver
               <ShieldCheck className="w-6 h-6 text-white" />
             </div>
             <div>
-              <CardTitle className="text-2xl font-bold text-white">Bonjour, {user?.firstname} 👋</CardTitle>
+              <CardTitle className="text-2xl font-bold text-white">
+                Bonjour, {user?.firstname} 👋
+              </CardTitle>
               <CardDescription className="text-blue-100 text-base mt-1">
-                Gérez les utilisateurs, les offres et surveillez l'activité de la plateforme depuis votre espace.
+                Gérez les utilisateurs, les offres et surveillez l'activité de
+                la plateforme depuis votre espace.
               </CardDescription>
             </div>
           </div>
@@ -72,12 +86,16 @@ export function AdminOverviewTab({ user, usersCount, companiesCount }: AdminOver
       </Card>
 
       <div>
-        <h2 className="text-lg font-semibold text-slate-900 mb-4">Statistiques clés</h2>
+        <h2 className="text-lg font-semibold text-slate-900 mb-4">
+          Statistiques clés
+        </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {stats.map(({ label, value, icon: Icon, color, bgColor }) => (
             <Card key={label} className="shadow-sm border-slate-200">
               <CardContent className="p-6 flex items-center gap-4">
-                <div className={`w-12 h-12 rounded-lg ${bgColor} flex items-center justify-center shrink-0`}>
+                <div
+                  className={`w-12 h-12 rounded-lg ${bgColor} flex items-center justify-center shrink-0`}
+                >
                   <Icon className={`w-6 h-6 ${color}`} />
                 </div>
                 <div>
