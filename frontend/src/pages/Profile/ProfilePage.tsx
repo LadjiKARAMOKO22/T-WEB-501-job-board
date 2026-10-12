@@ -17,6 +17,7 @@ import { useAuth } from "../../context/AuthContext";
 import { getPasswordValidationError } from "../../lib/passwordValidation";
 import { PasswordRequirements } from "../../components/PasswordRequirements";
 import { ResumeSection } from "./components/ResumeSection";
+import { DeleteAccountModal } from "../../components/DeleteAccountModal";
 
 export default function ProfilePage() {
   const { user, updateUser, logout } = useAuth();
@@ -50,6 +51,9 @@ export default function ProfilePage() {
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
+
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -150,19 +154,19 @@ export default function ProfilePage() {
     }
   };
 
-  const handleDeleteAccount = async () => {
-    if (
-      window.confirm(
-        "Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible et supprimera toutes vos données.",
-      )
-    ) {
-      try {
-        await userApi.deleteAccount();
-        logout();
-        navigate("/");
-      } catch (err) {
-        setError("Erreur lors de la suppression du compte");
-      }
+  const handleConfirmDelete = async () => {
+    try {
+      setIsDeletingAccount(true);
+      await userApi.deleteAccount();
+      logout();
+      navigate("/");
+    } catch (err: any) {
+      setError(
+        err.response?.data?.message ||
+          "Erreur lors de la suppression du compte",
+      );
+    } finally {
+      setIsDeletingAccount(false);
     }
   };
 
@@ -434,7 +438,7 @@ export default function ProfilePage() {
         <CardFooter className="flex justify-end border-t pt-6 mt-6 ">
           <Button
             type="button"
-            onClick={handleDeleteAccount}
+            onClick={() => setIsDeleteModalOpen(true)}
             className="flex gap-2 cursor-pointer bg-red-500 hover:bg-red-600 text-white"
           >
             <Trash2 size={16} />
@@ -442,6 +446,14 @@ export default function ProfilePage() {
           </Button>
         </CardFooter>
       </Card>
+
+      <DeleteAccountModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={handleConfirmDelete}
+        isSelf={true}
+        loading={isDeletingAccount}
+      />
     </div>
   );
 }

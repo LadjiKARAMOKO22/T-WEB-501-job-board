@@ -30,6 +30,7 @@ import { AdminOverviewTab } from "./components/AdminOverviewTab";
 import { AdminUsersTab } from "./components/AdminUsersTab";
 import { AdminCompaniesTab } from "./components/AdminCompaniesTab";
 import { BanDialog } from "./components/BanDialog";
+import { DeleteAccountModal } from "../../components/DeleteAccountModal";
 
 export default function AdminPage() {
   const { user, logout } = useAuth();
@@ -68,6 +69,15 @@ export default function AdminPage() {
     userId: null,
   });
 
+  const [deleteModal, setDeleteModal] = useState<{
+    isOpen: boolean;
+    userId: number | null;
+    userName?: string;
+  }>({
+    isOpen: false,
+    userId: null,
+  });
+
   const { data: users = [] } = useQuery<AdminUser[]>({
     queryKey: ["admin", "students"],
     queryFn: adminApi.getStudents,
@@ -96,20 +106,20 @@ export default function AdminPage() {
   };
 
   const handleDeleteUser = (id: number, name?: string) => {
-    setDialogConfig({
+    setDeleteModal({
       isOpen: true,
-      title: "Supprimer l'utilisateur",
-      description: `Voulez-vous vraiment supprimer définitivement ${name ? `le compte de ${name}` : "cet utilisateur"} ? Cette action est irréversible.`,
-      actionLabel: "Supprimer",
-      actionVariant: "destructive",
-      onConfirm: async () => {
-        await adminApi.deleteUser(id);
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: ["admin", "students"] }),
-          queryClient.invalidateQueries({ queryKey: ["admin", "recruiters"] }),
-        ]);
-      },
+      userId: id,
+      userName: name,
     });
+  };
+
+  const handleConfirmDeleteUser = async () => {
+    if (!deleteModal.userId) return;
+    await adminApi.deleteUser(deleteModal.userId);
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["admin", "students"] }),
+      queryClient.invalidateQueries({ queryKey: ["admin", "recruiters"] }),
+    ]);
   };
 
   const handleBanUser = (
@@ -285,6 +295,13 @@ export default function AdminPage() {
         userName={banModal.userName}
         initialType={banModal.initialType}
         onConfirm={handleConfirmBan}
+      />
+
+      <DeleteAccountModal
+        isOpen={deleteModal.isOpen}
+        onClose={() => setDeleteModal((prev) => ({ ...prev, isOpen: false }))}
+        onConfirm={handleConfirmDeleteUser}
+        userName={deleteModal.userName}
       />
     </div>
   );
