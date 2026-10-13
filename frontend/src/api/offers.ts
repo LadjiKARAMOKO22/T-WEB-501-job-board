@@ -40,8 +40,7 @@ export async function getOfferById(id: string | number): Promise<Offer | undefin
     const { data } = await api.get(`/offers/${id}`);
     return normalizeOffer(data);
   } catch {
-    return mockOffers.find((o) => o.id === id) as Offer | undefined;
-  }
+  return mockOffers.find((o) => o.id === Number(id)) as Offer | undefined;  }
 }
 
 // POST /api/applications -> enregistre une candidature
