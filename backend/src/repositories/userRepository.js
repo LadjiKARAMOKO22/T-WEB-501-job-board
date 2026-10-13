@@ -28,18 +28,42 @@ async function findUserById(id) {
   return rows[0] || null;
 }
 
+async function findUserPasswordById(id) {
+  const [rows] = await db.query("SELECT password FROM User WHERE id = ?", [id]);
+  return rows[0] || null;
+}
+
 async function findUsersByRole(role) {
-  const statusMap = {
-    'STUDENT': 'Actif',
-    'RECRUITER': 'Vérifié'
-  };
-  const status = statusMap[role] || 'Actif';
-  
   const [rows] = await db.query(
-    `SELECT id, firstname, lastname, email, phone, create_at as date, ? as status FROM User WHERE role = ? ORDER BY create_at DESC`,
-    [status, role]
+    `SELECT id, firstname, lastname, email, phone, create_at as date, banned_until, ban_reason FROM User WHERE role = ? ORDER BY create_at DESC`,
+    [role]
   );
   return rows;
+}
+
+async function updateUser(id, updateData) {
+  const fields = [];
+  const values = [];
+
+  for (const [key, value] of Object.entries(updateData)) {
+    if (value !== undefined) {
+      fields.push(`${key} = ?`);
+      values.push(value);
+    }
+  }
+
+  if (fields.length === 0) return false;
+
+  values.push(id);
+  
+  const query = `UPDATE User SET ${fields.join(", ")} WHERE id = ?`;
+  const [result] = await db.query(query, values);
+  return result.affectedRows > 0;
+}
+
+async function deleteUser(id) {
+  const [result] = await db.query("DELETE FROM User WHERE id = ?", [id]);
+  return result.affectedRows > 0;
 }
 
 module.exports = {
@@ -47,5 +71,8 @@ module.exports = {
   checkEmailExists,
   createUser,
   findUserById,
+  findUserPasswordById,
   findUsersByRole,
+  updateUser,
+  deleteUser,
 };

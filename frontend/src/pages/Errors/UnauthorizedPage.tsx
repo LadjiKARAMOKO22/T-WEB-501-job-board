@@ -1,5 +1,5 @@
-import { Link } from "react-router-dom";
-import { ShieldAlert, ArrowLeft, LogIn } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { ShieldAlert, ArrowLeft, LogIn, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,6 +11,7 @@ import { useAuth } from "../../context/AuthContext";
 
 export default function UnauthorizedPage() {
   const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
 
   return (
     <div className="min-h-[calc(100vh-64px)] flex items-center justify-center p-4 bg-slate-50">
@@ -32,29 +33,31 @@ export default function UnauthorizedPage() {
         <CardFooter className="flex flex-col gap-3 pb-10">
           {!isAuthenticated ? (
             <Button
-              asChild
-              className="w-full h-11 bg-blue-600 hover:bg-blue-700"
+              onClick={() => navigate("/login")}
+              className="w-full h-11 bg-blue-600 hover:bg-blue-700 cursor-pointer"
               size="lg"
             >
-              <Link to="/login">
-                <LogIn className="mr-2 h-4 w-4" />
-                Se connecter
-              </Link>
+              <LogIn className="mr-2 h-4 w-4" />
+              Se connecter
             </Button>
           ) : (
             <Button
-              asChild
-              className="w-full h-11 bg-blue-600 hover:bg-blue-700"
+              onClick={() => navigate("/")}
+              className="w-full h-11 bg-blue-600 hover:bg-blue-700 cursor-pointer"
               size="lg"
             >
-              <Link to="/">Retour à l'accueil</Link>
+              <Home className="mr-2 h-4 w-4" />
+              Retour à l'accueil
             </Button>
           )}
-          <Button asChild variant="outline" className="w-full h-11" size="lg">
-            <button onClick={() => window.history.back()}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Page précédente
-            </button>
+          <Button
+            onClick={() => window.history.back()}
+            variant="outline"
+            className="w-full h-11 cursor-pointer"
+            size="lg"
+          >
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Page précédente
           </Button>
         </CardFooter>
       </Card>

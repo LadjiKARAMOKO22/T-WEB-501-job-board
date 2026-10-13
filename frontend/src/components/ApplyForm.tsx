@@ -1,6 +1,6 @@
 import { useState, ChangeEvent, SubmitEvent } from "react";
 import { Send, Loader2, CircleCheck } from "lucide-react";
-import { applyToOffer } from "../api/offers";
+import { useApplyToOffer } from "../hooks";
 
 // Valeurs de départ du formulaire (tous les champs vides)
 const empty = {
@@ -16,21 +16,21 @@ interface ApplyFormProps {
   onCancel: () => void;
 }
 
-type Status = "idle" | "sending" | "success" | "error";
+type Status = "idle" | "success" | "error";
 
 export default function ApplyForm({ offerId, onCancel }: ApplyFormProps) {
   const [form, setForm] = useState(empty);
   const [status, setStatus] = useState<Status>("idle");
+  const applyMutation = useApplyToOffer();
 
   // Met à jour le bon champ grâce à l'attribut "name" de l'input
-  const update = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => 
+  const update = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm({ ...form, [e.target.name]: e.target.value });
 
   const submit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault(); // pas de rechargement de la page
-    setStatus("sending");
     try {
-      await applyToOffer({ offer_id: offerId, ...form }); // POST /api/applications
+      await applyMutation.mutateAsync({ offer_id: offerId, ...form });
       setStatus("success");
       setForm(empty);
     } catch {
@@ -104,10 +104,10 @@ export default function ApplyForm({ offerId, onCancel }: ApplyFormProps) {
       <div className="flex gap-3 md:col-span-2">
         <button
           type="submit"
-          disabled={status === "sending"}
+          disabled={applyMutation.isPending}
           className="flex items-center gap-2 rounded-full bg-brand px-6 py-2.5 font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
         >
-          {status === "sending" ? (
+          {applyMutation.isPending ? (
             <Loader2 className="animate-spin" size={18} />
           ) : (
             <Send size={18} />

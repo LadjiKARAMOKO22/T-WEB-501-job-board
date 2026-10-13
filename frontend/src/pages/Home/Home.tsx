@@ -5,7 +5,7 @@ import { Server, Cloud, Code, Headphones, Network, ShieldCheck, ArrowRight, Load
 import SearchHero from "../../components/SearchHero";
 import OfferPreviewCard from "../../components/OfferPreviewCard";
 import Footer from "../../components/Footer";
-import { getOffers } from "../../api/offers";
+import { useOffers } from "../../hooks";
 import type { Offer, OfferFilters } from "../../types";
 
 // Les métiers de la section "Explorez par métier"
@@ -19,25 +19,17 @@ const categories = [
 ];
 
 export default function Home() {
-  const [filters, setFilters] = useState<OfferFilters>({ q: "", city: "", contract: "" });
-  const [offers, setOffers] = useState<Offer[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [fromApi, setFromApi] = useState(true);
-  const navigate = useNavigate(); // permet de changer de page depuis le code
-
-  // Recharge les offres à chaque changement de filtre
-  useEffect(() => {
-    let ignore = false;
-    getOffers(filters).then((res) => {
-      if (ignore) return;
-      setOffers(res.offers);
-      setFromApi(res.fromApi);
-      setLoading(false);
-    });
-    return () => {
-      ignore = true;
-    };
-  }, [filters]);
+  const [filters, setFilters] = useState<OfferFilters>({
+    q: "",
+    city: "",
+    contract: "",
+  });
+  const [selected, setSelected] = useState<Offer | null>(null); // offre ouverte via "Voir l'offre"
+  let navigate = useNavigate()
+  // Récupération des offres optimisée avec TanStack Query
+  const { data, isLoading: loading } = useOffers(filters);
+  const offers = data?.offers ?? [];
+  const fromApi = data?.fromApi ?? true;
 
   const scrollToOffers = () =>
     document.getElementById("offres")?.scrollIntoView({ behavior: "smooth" });
@@ -48,12 +40,10 @@ export default function Home() {
       <SearchHero
         contract={filters.contract ?? ""}
         onContractChange={(contract: string) => {
-          setLoading(true);
-          setFilters({ ...filters, contract });
+          setFilters((prev) => ({ ...prev, contract }));
         }}
         onSearch={({ q, city }: { q: string; city: string }) => {
-          setLoading(true);
-          setFilters({ ...filters, q, city });
+          setFilters((prev) => ({ ...prev, q, city }));
           scrollToOffers();
         }}
       />
@@ -95,7 +85,6 @@ export default function Home() {
           {(filters.q || filters.city || filters.contract) && (
             <button
               onClick={() => {
-                setLoading(true);
                 setFilters({ q: "", city: "", contract: "" });
               }}
               className="text-sm font-semibold text-brand hover:underline"
@@ -153,7 +142,6 @@ export default function Home() {
               <button
                 key={label}
                 onClick={() => {
-                  setLoading(true);
                   setFilters({ ...filters, q });
                   scrollToOffers();
                 }}
