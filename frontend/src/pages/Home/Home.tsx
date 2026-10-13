@@ -1,8 +1,8 @@
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext,} from "@/components/ui/carousel";
+import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Server, Cloud, Code, Headphones, Network, ShieldCheck, ArrowRight, Loader2,} from "lucide-react";
 import SearchHero from "../../components/SearchHero";
-import JobCard from "../../components/JobCard";
 import OfferPreviewCard from "../../components/OfferPreviewCard";
 import Footer from "../../components/Footer";
 import { getOffers } from "../../api/offers";
@@ -23,7 +23,7 @@ export default function Home() {
   const [offers, setOffers] = useState<Offer[]>([]);
   const [loading, setLoading] = useState(true);
   const [fromApi, setFromApi] = useState(true);
-  const [selected, setSelected] = useState<Offer | null>(null); // offre ouverte via "Voir l'offre"
+  const navigate = useNavigate(); // permet de changer de page depuis le code
 
   // Recharge les offres à chaque changement de filtre
   useEffect(() => {
@@ -125,15 +125,10 @@ export default function Home() {
             <CarouselContent>
               {offers.map((o) => (
                 <CarouselItem key={o.id} className="md:basis-1/2 lg:basis-1/3">
+                  {/* "Voir l'offre" ouvre la page de détail /offers/:id */}
                   <OfferPreviewCard
                     offer={o}
-                    onView={() => {
-                      setSelected(o);
-                      // attend le rendu du détail avant de défiler
-                      setTimeout(() =>
-                        document.getElementById("offre-detail")?.scrollIntoView({ behavior: "smooth" })
-                      );
-                    }}
+                    onView={() => navigate(`/offers/${o.id}`)}
                   />
                 </CarouselItem>
               ))}
@@ -143,12 +138,7 @@ export default function Home() {
           </Carousel>
         )}
 
-        {/* Détail de l'offre choisie : description, "En savoir plus", "Postuler" */}
-        {selected && (
-          <div id="offre-detail" className="mt-8 scroll-mt-24">
-            <JobCard key={selected.id} offer={selected} />
-          </div>
-        )}
+
       </main>
 
       {/* 5. Recherche par métier */}
