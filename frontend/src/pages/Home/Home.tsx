@@ -27,7 +27,7 @@ const cities = [
   { name: "Lille", image: "/cities/lille.jpg"},
   { name: "Nantes", image: "/cities/nantes.jpg"},
   { name: "Toulouse", image: "/cities/toulouse.jpg"},
-  { name: "Lens", image: "/cities/lens.jpg"},
+  { name: "Monaco", image: "/cities/monaco.jpg"},
 
 ]; 
 
