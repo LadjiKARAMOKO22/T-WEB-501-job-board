@@ -7,8 +7,8 @@ import {
   Loader2,
   Trash2,
 } from "lucide-react";
-import React, { useEffect, useRef, useState } from "react";
-import { resumeApi } from "../../../api/resumeApi";
+import React, { useRef, useState } from "react";
+import { useResumes, useUploadResume, useDeleteResume } from "../../../hooks";
 import {
   Attachment,
   AttachmentAction,
@@ -42,9 +42,10 @@ function formatFileSize(bytes: number): string {
 const MAX_RESUMES = 5;
 
 export function ResumeSection() {
-  const [resumes, setResumes] = useState<Resume[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [uploading, setUploading] = useState<boolean>(false);
+  const { data: resumes = [], isLoading: loading } = useResumes();
+  const uploadMutation = useUploadResume();
+  const deleteMutation = useDeleteResume();
+
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -52,23 +53,7 @@ export function ResumeSection() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const hasReachedLimit = resumes.length >= MAX_RESUMES;
-
-  const fetchResumes = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await resumeApi.getMyResumes();
-      setResumes(data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Impossible de charger vos CVs.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchResumes();
-  }, []);
+  const uploading = uploadMutation.isPending;
 
   const handleFileValidationAndUpload = async (file: File) => {
     setError(null);
@@ -102,9 +87,7 @@ export function ResumeSection() {
     }
 
     try {
-      setUploading(true);
-      const newResume = await resumeApi.uploadResume(file);
-      setResumes((prev) => [newResume, ...prev]);
+      await uploadMutation.mutateAsync(file);
       setSuccess(`Le CV "${file.name}" a été ajouté avec succès.`);
       setTimeout(() => setSuccess(null), 4000);
     } catch (err: any) {
@@ -113,7 +96,6 @@ export function ResumeSection() {
           "Une erreur est survenue lors du dépôt de votre CV.",
       );
     } finally {
-      setUploading(false);
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
@@ -169,8 +151,7 @@ export function ResumeSection() {
     try {
       setDeletingId(resume.id);
       setError(null);
-      await resumeApi.deleteResume(resume.id);
-      setResumes((prev) => prev.filter((r) => r.id !== resume.id));
+      await deleteMutation.mutateAsync(resume.id);
       setSuccess("CV supprimé avec succès.");
       setTimeout(() => setSuccess(null), 3000);
     } catch (err: any) {

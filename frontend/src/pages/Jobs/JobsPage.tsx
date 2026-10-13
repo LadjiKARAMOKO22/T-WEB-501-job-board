@@ -3,8 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Search, MapPin, Loader2, ChevronLeft, ChevronRight } from 'lucide-react'
 import JobCard from '../../components/JobCard'
 import { CONTRACTS } from '../../components/SearchHero'
-import { getOffers } from '../../api/offers'
-import type { Offer } from '../../types'
+import { useOffers } from '../../hooks'
 
 const PER_PAGE = 5 // nombre d'offres par page
 
@@ -19,23 +18,16 @@ export default function JobsPage() {
 
   const [qInput, setQInput] = useState(q)
   const [cityInput, setCityInput] = useState(city)
-  const [offers, setOffers] = useState<Offer[]>([])
-  const [loading, setLoading] = useState(true)
-  const [fromApi, setFromApi] = useState(true)
   const [page, setPage] = useState(1)
 
-  // Recharge les offres quand les filtres de l'adresse changent
+  // Récupération des offres optimisée avec TanStack Query
+  const { data, isLoading: loading } = useOffers({ q, city, contract })
+  const offers = data?.offers ?? []
+  const fromApi = data?.fromApi ?? true
+
+  // Réinitialise la pagination quand les filtres changent
   useEffect(() => {
-    let ignore = false
-    setLoading(true)
-    getOffers({ q, city, contract }).then((res) => {
-      if (ignore) return
-      setOffers(res.offers)
-      setFromApi(res.fromApi)
-      setPage(1)
-      setLoading(false)
-    })
-    return () => { ignore = true }
+    setPage(1)
   }, [q, city, contract])
 
   // Met à jour l'adresse (sans recharger la page)
