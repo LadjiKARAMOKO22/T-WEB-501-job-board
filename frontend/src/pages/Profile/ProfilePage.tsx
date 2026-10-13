@@ -1,7 +1,7 @@
 import { AlertCircle, Loader2, Save, Trash2, Upload } from "lucide-react";
 import { ChangeEvent, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { userApi } from "../../api/userApi";
+import { useUpdateProfile, useUpdatePassword, useDeleteAccount } from "../../hooks";
 import { Button } from "../../components/ui/button";
 import {
   Card,
@@ -23,6 +23,10 @@ export default function ProfilePage() {
   const { user, updateUser, logout } = useAuth();
   const navigate = useNavigate();
 
+  const updateProfileMutation = useUpdateProfile();
+  const updatePasswordMutation = useUpdatePassword();
+  const deleteAccountMutation = useDeleteAccount();
+
   const [formData, setFormData] = useState({
     firstname: user?.firstname || "",
     lastname: user?.lastname || "",
@@ -39,7 +43,6 @@ export default function ProfilePage() {
       : null,
   );
 
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
@@ -48,12 +51,14 @@ export default function ProfilePage() {
     newPassword: "",
     confirmPassword: "",
   });
-  const [passwordLoading, setPasswordLoading] = useState(false);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+
+  const loading = updateProfileMutation.isPending;
+  const passwordLoading = updatePasswordMutation.isPending;
+  const isDeletingAccount = deleteAccountMutation.isPending;
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -82,7 +87,6 @@ export default function ProfilePage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError(null);
     setSuccess(null);
 
@@ -95,7 +99,7 @@ export default function ProfilePage() {
       if (formData.address) data.append("address", formData.address);
       if (profilePicture) data.append("profile_picture", profilePicture);
 
-      const updatedUser = await userApi.updateProfile(data);
+      const updatedUser = await updateProfileMutation.mutateAsync(data);
       updateUser(updatedUser);
       setSuccess("Vos informations ont été mises à jour avec succès.");
 
@@ -106,14 +110,11 @@ export default function ProfilePage() {
         err.response?.data?.message ||
           "Erreur lors de la mise à jour du profil",
       );
-    } finally {
-      setLoading(false);
     }
   };
 
   const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setPasswordLoading(true);
     setPasswordError(null);
     setPasswordSuccess(null);
 
@@ -122,18 +123,16 @@ export default function ProfilePage() {
     );
     if (passwordValidationError) {
       setPasswordError(passwordValidationError);
-      setPasswordLoading(false);
       return;
     }
 
     if (passwordData.newPassword !== passwordData.confirmPassword) {
       setPasswordError("Les nouveaux mots de passe ne correspondent pas");
-      setPasswordLoading(false);
       return;
     }
 
     try {
-      await userApi.updatePassword({
+      await updatePasswordMutation.mutateAsync({
         currentPassword: passwordData.currentPassword,
         newPassword: passwordData.newPassword,
       });
@@ -149,15 +148,12 @@ export default function ProfilePage() {
         err.response?.data?.message ||
           "Erreur lors de la modification du mot de passe",
       );
-    } finally {
-      setPasswordLoading(false);
     }
   };
 
   const handleConfirmDelete = async () => {
     try {
-      setIsDeletingAccount(true);
-      await userApi.deleteAccount();
+      await deleteAccountMutation.mutateAsync();
       logout();
       navigate("/");
     } catch (err: any) {
@@ -165,8 +161,6 @@ export default function ProfilePage() {
         err.response?.data?.message ||
           "Erreur lors de la suppression du compte",
       );
-    } finally {
-      setIsDeletingAccount(false);
     }
   };
 

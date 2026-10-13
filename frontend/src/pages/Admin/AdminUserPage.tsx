@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { AlertCircle, ArrowLeft, Home, Save, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { adminApi } from "../../api/adminApi";
+import { useAdminUser, useUpdateAdminUser } from "../../hooks";
 
 import { AdminUserPhotoCard } from "./components/AdminUserPhotoCard";
 import { AdminUserInfoCard } from "./components/AdminUserInfoCard";
@@ -19,27 +19,18 @@ export default function AdminUserPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
+  const { data: initialUser, isLoading, error: queryError } = useAdminUser(id);
+  const updateMutation = useUpdateAdminUser();
+
   const [userData, setUserData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
   useEffect(() => {
-    if (id) {
-      adminApi
-        .getUser(id)
-        .then((data) => {
-          setUserData(data);
-          setLoading(false);
-        })
-        .catch((err) => {
-          setError("Impossible de charger l'utilisateur.");
-          console.log(err);
-          setLoading(false);
-        });
+    if (initialUser) {
+      setUserData(initialUser);
     }
-  }, [id]);
+  }, [initialUser]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -48,7 +39,6 @@ export default function AdminUserPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaving(true);
     setError(null);
     setSuccess(null);
 
@@ -62,14 +52,15 @@ export default function AdminUserPage() {
         profile_picture: userData.profile_picture,
       };
 
-      const updated = await adminApi.updateUser(id!, updatePayload);
+      const updated = await updateMutation.mutateAsync({
+        id: id!,
+        data: updatePayload,
+      });
       setUserData(updated);
       setSuccess("Utilisateur mis à jour avec succès.");
       setTimeout(() => setSuccess(null), 3000);
     } catch (err: any) {
       setError(err.response?.data?.message || "Erreur lors de la mise à jour");
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -83,7 +74,7 @@ export default function AdminUserPage() {
     }
   };
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         Chargement...
@@ -171,7 +162,7 @@ export default function AdminUserPage() {
           />
           <AdminUserInfoCard
             userData={userData}
-            saving={saving}
+            saving={updateMutation.isPending}
             onChange={handleChange}
           />
         </form>

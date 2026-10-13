@@ -9,7 +9,7 @@ import {
   Heart,
   Loader2,
 } from "lucide-react";
-import { getOfferById } from "../api/offers";
+import { useOffer } from "../hooks";
 import ApplyForm from "./ApplyForm";
 import type { Offer, ContractType } from "../types";
 
@@ -33,20 +33,16 @@ interface JobCardProps {
 
 export default function JobCard({ offer }: JobCardProps) {
   const [panel, setPanel] = useState<"details" | "apply" | null>(null);
-  const [details, setDetails] = useState<Offer | null>(null); // détail complet récupéré depuis l'API
-  const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false); // cœur "favori"
 
-  // "En savoir plus" : détail récupéré via l'API, sans recharger la page et sans popup
-  const toggleDetails = async () => {
-    if (panel === "details") return setPanel(null); // 2e clic = on referme
-    setPanel("details");
-    if (!details) {
-      setLoading(true);
-      const result = await getOfferById(offer.id);
-      setDetails(result ?? null);
-      setLoading(false);
-    }
+  // Récupération de l'offre détaillée via TanStack Query (déclenché seulement quand le panneau est ouvert)
+  const { data: details, isLoading: loading } = useOffer(
+    panel === "details" ? offer.id : undefined,
+  );
+
+  // "En savoir plus" : détail récupéré via l'API avec mise en cache automatique
+  const toggleDetails = () => {
+    setPanel((current) => (current === "details" ? null : "details"));
   };
 
   return (

@@ -2,8 +2,12 @@ import { useAuth } from "../../context/AuthContext";
 import { Home } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { adminApi } from "../../api/adminApi";
+import {
+  useAdminStudents,
+  useAdminRecruiters,
+  useUpdateAdminUser,
+  useDeleteAdminUser,
+} from "../../hooks";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,7 +39,6 @@ import { DeleteAccountModal } from "../../components/DeleteAccountModal";
 export default function AdminPage() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get("tab") || "overview";
   const setActiveTab = (tab: string) => {
@@ -78,15 +81,13 @@ export default function AdminPage() {
     userId: null,
   });
 
-  const { data: users = [] } = useQuery<AdminUser[]>({
-    queryKey: ["admin", "students"],
-    queryFn: adminApi.getStudents,
-  });
+  // Queries TanStack Query optimisées via nos custom hooks
+  const { data: users = [] } = useAdminStudents();
+  const { data: companies = [] } = useAdminRecruiters();
 
-  const { data: companies = [] } = useQuery<AdminCompany[]>({
-    queryKey: ["admin", "recruiters"],
-    queryFn: adminApi.getRecruiters,
-  });
+  // Mutations TanStack Query avec invalidation automatique de cache
+  const updateAdminUserMutation = useUpdateAdminUser();
+  const deleteAdminUserMutation = useDeleteAdminUser();
 
   const handleLogout = () => {
     logout();
@@ -115,11 +116,7 @@ export default function AdminPage() {
 
   const handleConfirmDeleteUser = async () => {
     if (!deleteModal.userId) return;
-    await adminApi.deleteUser(deleteModal.userId);
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["admin", "students"] }),
-      queryClient.invalidateQueries({ queryKey: ["admin", "recruiters"] }),
-    ]);
+    await deleteAdminUserMutation.mutateAsync(deleteModal.userId);
   };
 
   const handleBanUser = (
@@ -135,16 +132,13 @@ export default function AdminPage() {
         actionLabel: "Réactiver",
         actionVariant: "default",
         onConfirm: async () => {
-          await adminApi.updateUser(id, {
-            banned_until: null,
-            ban_reason: null,
+          await updateAdminUserMutation.mutateAsync({
+            id,
+            data: {
+              banned_until: null,
+              ban_reason: null,
+            },
           });
-          await Promise.all([
-            queryClient.invalidateQueries({ queryKey: ["admin", "students"] }),
-            queryClient.invalidateQueries({
-              queryKey: ["admin", "recruiters"],
-            }),
-          ]);
         },
       });
       return;
@@ -173,14 +167,13 @@ export default function AdminPage() {
       banned_until = date.toISOString().slice(0, 19).replace("T", " ");
     }
 
-    await adminApi.updateUser(banModal.userId, {
-      banned_until,
-      ban_reason: reason,
+    await updateAdminUserMutation.mutateAsync({
+      id: banModal.userId,
+      data: {
+        banned_until,
+        ban_reason: reason,
+      },
     });
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["admin", "students"] }),
-      queryClient.invalidateQueries({ queryKey: ["admin", "recruiters"] }),
-    ]);
   };
 
   return (
