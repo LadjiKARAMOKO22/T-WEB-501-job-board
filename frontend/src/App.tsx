@@ -3,6 +3,7 @@ import MainLayout from "./layouts/MainLayout.jsx";
 import ProtectedRoute from "./router/ProtectedRoute.jsx";
 
 // Pages publiques
+import OfferDetailPage from "./pages/Jobs/OfferDetailPage.jsx";
 import Home from "./pages/Home/Home.jsx";
 import JobsPage from "./pages/Jobs/JobsPage.jsx";
 import LoginPage from "./pages/Auth/LoginPage.jsx";
@@ -25,6 +26,7 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
+        <Route path="/offers/:id" element={<OfferDetailPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
 
