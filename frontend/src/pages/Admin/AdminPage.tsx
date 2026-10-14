@@ -1,13 +1,3 @@
-import { useAuth } from "../../context/AuthContext";
-import { Home } from "lucide-react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { useState } from "react";
-import {
-  useAdminStudents,
-  useAdminRecruiters,
-  useUpdateAdminUser,
-  useDeleteAdminUser,
-} from "../../hooks";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,18 +13,29 @@ import {
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
-  BreadcrumbSeparator,
   BreadcrumbPage,
+  BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { AdminUser, AdminCompany } from "../../types";
+import { Home } from "lucide-react";
+import { useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import {
+  useAdminRecruiters,
+  useAdminStudents,
+  useDeleteAdminUser,
+  useDemoteAdminUser,
+  usePromoteAdminUser,
+  useUpdateAdminUser,
+} from "../../hooks";
 
+import { DeleteAccountModal } from "../../components/DeleteAccountModal";
 import Navbar from "../../components/Navbar";
+import { AdminCompaniesTab } from "./components/AdminCompaniesTab";
 import { AdminOverviewTab } from "./components/AdminOverviewTab";
 import { AdminUsersTab } from "./components/AdminUsersTab";
-import { AdminCompaniesTab } from "./components/AdminCompaniesTab";
 import { BanDialog } from "./components/BanDialog";
-import { DeleteAccountModal } from "../../components/DeleteAccountModal";
 
 export default function AdminPage() {
   const { user } = useAuth();
@@ -87,6 +88,8 @@ export default function AdminPage() {
 
   // Mutations TanStack Query avec invalidation automatique de cache
   const updateAdminUserMutation = useUpdateAdminUser();
+  const promoteAdminUserMutation = usePromoteAdminUser();
+  const demoteAdminUserMutation = useDemoteAdminUser();
   const deleteAdminUserMutation = useDeleteAdminUser();
 
   const handleConfirmAction = async () => {
@@ -106,6 +109,32 @@ export default function AdminPage() {
       isOpen: true,
       userId: id,
       userName: name,
+    });
+  };
+
+  const handlePromoteUser = (id: number, name?: string) => {
+    setDialogConfig({
+      isOpen: true,
+      title: "Promouvoir en administrateur",
+      description: `Voulez-vous promouvoir ${name || "cet utilisateur"} en administrateur ?`,
+      actionLabel: "Promouvoir",
+      actionVariant: "default",
+      onConfirm: async () => {
+        await promoteAdminUserMutation.mutateAsync(id);
+      },
+    });
+  };
+
+  const handleDemoteUser = (id: number, name?: string) => {
+    setDialogConfig({
+      isOpen: true,
+      title: "Rétrograder l'administrateur",
+      description: `Voulez-vous rétrograder ${name || "cet administrateur"} en utilisateur ?`,
+      actionLabel: "Rétrograder",
+      actionVariant: "destructive",
+      onConfirm: async () => {
+        await demoteAdminUserMutation.mutateAsync(id);
+      },
     });
   };
 
@@ -229,6 +258,9 @@ export default function AdminPage() {
           <TabsContent value="users" className="space-y-4">
             <AdminUsersTab
               users={users}
+              currentUserId={user?.id}
+              onPromoteUser={handlePromoteUser}
+              onDemoteUser={handleDemoteUser}
               onBanUser={handleBanUser}
               onDeleteUser={handleDeleteUser}
             />

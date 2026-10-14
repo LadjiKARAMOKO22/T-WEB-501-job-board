@@ -16,6 +16,16 @@ export const adminApi = {
     return response.data.user;
   },
 
+  promoteUser: async (id: number | string) => {
+    const response = await axiosClient.post(`/admin/users/${id}/promote`);
+    return response.data.user;
+  },
+
+  demoteUser: async (id: number | string) => {
+    const response = await axiosClient.post(`/admin/users/${id}/demote`);
+    return response.data.user;
+  },
+
   updateUser: async (id: number | string, data: any) => {
     const response = await axiosClient.patch(`/admin/users/${id}`, data);
     return response.data.user;

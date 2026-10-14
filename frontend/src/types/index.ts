@@ -140,6 +140,7 @@ export interface AdminUser {
   firstname: string;
   lastname: string;
   email: string;
+  role: UserRole;
   date?: string;
   banned_until?: string | null;
   ban_reason?: string | null;

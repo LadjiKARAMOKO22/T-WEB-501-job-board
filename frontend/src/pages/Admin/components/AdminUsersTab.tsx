@@ -69,6 +69,9 @@ const isBanned = (u: AdminUser) => {
 
 interface AdminUsersTabProps {
   users: AdminUser[];
+  currentUserId?: number;
+  onPromoteUser: (id: number, name?: string) => void;
+  onDemoteUser: (id: number, name?: string) => void;
   onBanUser: (
     id: number,
     type: "temporaire" | "definitif" | "unban",
@@ -79,6 +82,9 @@ interface AdminUsersTabProps {
 
 export function AdminUsersTab({
   users,
+  currentUserId,
+  onPromoteUser,
+  onDemoteUser,
   onBanUser,
   onDeleteUser,
 }: AdminUsersTabProps) {
@@ -129,6 +135,7 @@ export function AdminUsersTab({
                 <TableHead>Nom</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Inscription</TableHead>
+                <TableHead>Admin</TableHead>
                 <TableHead>Statut</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -146,6 +153,18 @@ export function AdminUsersTab({
                       </TableCell>
                       <TableCell className="text-slate-500">
                         {formatDate(u.date)}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={u.role === "ADMIN" ? "default" : "secondary"}
+                          className={
+                            u.role === "ADMIN"
+                              ? "bg-blue-100 text-blue-700 hover:bg-blue-200"
+                              : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                          }
+                        >
+                          {u.role === "ADMIN" ? "Oui" : "Non"}
+                        </Badge>
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-col items-start gap-0.5">
@@ -212,6 +231,28 @@ export function AdminUsersTab({
                                 </DropdownMenuItem>
                               ) : (
                                 <>
+                                  {u.role === "ADMIN" &&
+                                  u.id !== currentUserId ? (
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        onDemoteUser(u.id, fullName)
+                                      }
+                                      className="cursor-pointer"
+                                    >
+                                      <ShieldAlert className="w-4 h-4 mr-2" />
+                                      Rétrograder en utilisateur
+                                    </DropdownMenuItem>
+                                  ) : u.role !== "ADMIN" ? (
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        onPromoteUser(u.id, fullName)
+                                      }
+                                      className="cursor-pointer"
+                                    >
+                                      <ShieldCheck className="w-4 h-4 mr-2" />
+                                      Promouvoir en administrateur
+                                    </DropdownMenuItem>
+                                  ) : null}
                                   <DropdownMenuItem
                                     onClick={() =>
                                       onBanUser(u.id, "temporaire", fullName)
@@ -250,7 +291,7 @@ export function AdminUsersTab({
               ) : (
                 <TableRow>
                   <TableCell
-                    colSpan={5}
+                    colSpan={6}
                     className="text-center py-6 text-slate-500"
                   >
                     Aucun candidat trouvé.

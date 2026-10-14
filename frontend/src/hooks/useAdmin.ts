@@ -1,7 +1,7 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminApi } from "../api/adminApi";
 import { queryKeys } from "../lib/queryKeys";
-import type { AdminUser, AdminCompany } from "../types";
+import type { AdminCompany, AdminUser } from "../types";
 
 /**
  * Hook pour récupérer la liste des étudiants (Espace Admin)
@@ -51,6 +51,38 @@ export function useUpdateAdminUser() {
           queryKey: queryKeys.admin.user(variables.id),
         });
       }
+    },
+  });
+}
+
+/**
+ * Hook de mutation pour promouvoir un utilisateur en administrateur.
+ * Invalide les listes admin et la fiche détaillée de l'utilisateur.
+ */
+export function usePromoteAdminUser() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: number | string) => adminApi.promoteUser(id),
+    onSuccess: (_, id) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.user(id) });
+    },
+  });
+}
+
+/**
+ * Hook de mutation pour rétrograder un administrateur en utilisateur.
+ * Invalide les listes admin et la fiche détaillée de l'utilisateur.
+ */
+export function useDemoteAdminUser() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: number | string) => adminApi.demoteUser(id),
+    onSuccess: (_, id) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.user(id) });
     },
   });
 }
