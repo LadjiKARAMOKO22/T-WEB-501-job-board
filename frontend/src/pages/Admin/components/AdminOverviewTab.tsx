@@ -1,18 +1,18 @@
 import {
-  ShieldCheck,
-  Users,
-  Briefcase,
-  BarChart3,
-  Settings,
-  type LucideIcon,
-} from "lucide-react";
-import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  BarChart3,
+  Briefcase,
+  Settings,
+  ShieldCheck,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 
 interface StatCard {
   label: string;
@@ -74,7 +74,7 @@ export function AdminOverviewTab({
             </div>
             <div>
               <CardTitle className="text-2xl font-bold text-white">
-                Bonjour, {user?.firstname} 👋
+                Bonjour, {user?.firstname}
               </CardTitle>
               <CardDescription className="text-blue-100 text-base mt-1">
                 Gérez les utilisateurs, les offres et surveillez l'activité de
