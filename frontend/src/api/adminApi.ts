@@ -17,7 +17,7 @@ export const adminApi = {
   },
 
   updateUser: async (id: number | string, data: any) => {
-    const response = await axiosClient.put(`/admin/users/${id}`, data);
+    const response = await axiosClient.patch(`/admin/users/${id}`, data);
     return response.data.user;
   },
 

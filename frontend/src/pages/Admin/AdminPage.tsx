@@ -29,7 +29,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { AdminUser, AdminCompany } from "../../types";
 
-import { AdminHeader } from "./components/AdminHeader";
+import Navbar from "../../components/Navbar";
 import { AdminOverviewTab } from "./components/AdminOverviewTab";
 import { AdminUsersTab } from "./components/AdminUsersTab";
 import { AdminCompaniesTab } from "./components/AdminCompaniesTab";
@@ -37,7 +37,7 @@ import { BanDialog } from "./components/BanDialog";
 import { DeleteAccountModal } from "../../components/DeleteAccountModal";
 
 export default function AdminPage() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get("tab") || "overview";
@@ -88,11 +88,6 @@ export default function AdminPage() {
   // Mutations TanStack Query avec invalidation automatique de cache
   const updateAdminUserMutation = useUpdateAdminUser();
   const deleteAdminUserMutation = useDeleteAdminUser();
-
-  const handleLogout = () => {
-    logout();
-    navigate("/login");
-  };
 
   const handleConfirmAction = async () => {
     try {
@@ -178,7 +173,7 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      <AdminHeader user={user} onLogout={handleLogout} />
+      <Navbar />
 
       <main className="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full">
         <div className="mb-8">

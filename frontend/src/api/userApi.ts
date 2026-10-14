@@ -7,7 +7,7 @@ export const userApi = {
   },
 
   updateProfile: async (formData: FormData) => {
-    const response = await axiosClient.put("/users/profile", formData, {
+    const response = await axiosClient.patch("/users/profile", formData, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
@@ -19,7 +19,7 @@ export const userApi = {
     currentPassword: string;
     newPassword: string;
   }) => {
-    const response = await axiosClient.put("/users/profile/password", data);
+    const response = await axiosClient.patch("/users/profile/password", data);
     return response.data;
   },
 

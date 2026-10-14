@@ -39,4 +39,9 @@ export const queryKeys = {
     user: (id: string | number) =>
       [...queryKeys.admin.users(), String(id)] as const,
   },
+
+  applications: {
+    all: ["applications"] as const,
+    mine: () => [...queryKeys.applications.all, "mine"] as const,
+  },
 } as const;

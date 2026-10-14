@@ -1,17 +1,5 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import {
-  Eye,
-  ShieldAlert,
-  UserX,
-  Trash2,
-  Search,
-  ShieldCheck,
-  MoreHorizontal,
-} from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,6 +7,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import {
   Table,
   TableBody,
@@ -28,13 +25,16 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
+  Eye,
+  MoreHorizontal,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  Trash2,
+  UserX,
+} from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import type { AdminUser } from "../../../types";
 
 const ITEMS_PER_PAGE = 5;
