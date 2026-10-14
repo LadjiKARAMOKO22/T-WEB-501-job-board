@@ -2,10 +2,10 @@ import type { OfferFilters } from "../types";
 
 /**
  * Query Key Factory
- * 
+ *
  * Standardisé selon les recommandations de TanStack Query (TkDodo).
  * Permet un typage strict, prévient les typos et simplifie l'invalidation granulaire :
- * 
+ *
  * Exemples d'invalidation :
  * - queryClient.invalidateQueries({ queryKey: queryKeys.admin.all }) -> invalide tout l'admin
  * - queryClient.invalidateQueries({ queryKey: queryKeys.admin.students() }) -> uniquement les étudiants

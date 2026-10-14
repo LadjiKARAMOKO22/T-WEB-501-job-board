@@ -21,7 +21,10 @@ interface OfferPreviewCardProps {
 }
 
 // Carte "vitrine" du carrousel : bandeau image, titre, entreprise, badges, "Voir l'offre"
-export default function OfferPreviewCard({ offer, onView }: OfferPreviewCardProps) {
+export default function OfferPreviewCard({
+  offer,
+  onView,
+}: OfferPreviewCardProps) {
   const [saved, setSaved] = useState(false);
   const [imageError, setImageError] = useState(false);
   const [logoError, setLogoError] = useState(false);
