@@ -117,6 +117,22 @@ export interface ApplicationPayload {
   message?: string;
 }
 
+/** Statut d'une candidature */
+export type ApplicationStatus = "pending" | "accepted" | "rejected";
+
+/** Candidature renvoyée par GET /api/applications/me */
+export interface Application {
+  id: number;
+  offer_id: number;
+  message: string | null;
+  status: ApplicationStatus;
+  created_at: string;
+  title: string;
+  city: string;
+  contract_type: ContractType;
+  company_name: string;
+}
+
 // ── Admin ────────────────────────────────────────
 
 export interface AdminUser {
