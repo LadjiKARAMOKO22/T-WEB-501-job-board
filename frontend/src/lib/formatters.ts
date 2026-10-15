@@ -1,4 +1,4 @@
-import type { ContractType } from "../types";
+import type { ContractType, OfferApplicationStatus } from "../types";
 
 type DateInput = string | Date | null | undefined;
 
@@ -81,3 +81,47 @@ export const CONTRACT_TYPE_LABELS: Record<ContractType, string> = {
 /** Libellé lisible d'un type de contrat (renvoie la valeur brute si inconnue). */
 export const formatContractType = (type: string) =>
   CONTRACT_TYPE_LABELS[type as ContractType] ?? type;
+
+/** Couleur du badge d'un type de contrat sur les annonces publiques. */
+export const contractTypePublicClass: Record<ContractType, string> = {
+  CDI: "bg-emerald-100 text-emerald-700",
+  CDD: "bg-sky-100 text-sky-700",
+  ALT: "bg-violet-100 text-violet-700",
+  STAGE: "bg-amber-100 text-amber-700",
+};
+
+/** Couleur du badge d'un type de contrat (espaces de gestion). */
+export const contractTypeClass: Record<ContractType, string> = {
+  CDI: "bg-indigo-50 text-indigo-700",
+  CDD: "bg-sky-50 text-sky-700",
+  ALT: "bg-violet-50 text-violet-700",
+  STAGE: "bg-orange-50 text-orange-700",
+};
+
+export const applicationStatusLabel: Record<OfferApplicationStatus, string> = {
+  PENDING: "En attente",
+  ACCEPTED: "Acceptée",
+  REJECTED: "Refusée",
+};
+
+export const applicationStatusClass: Record<OfferApplicationStatus, string> = {
+  PENDING: "bg-amber-100 text-amber-700",
+  ACCEPTED: "bg-emerald-100 text-emerald-700",
+  REJECTED: "bg-red-100 text-red-700",
+};
+
+/** « 38 000 - 45 000 € », « À partir de 1 400 € »… */
+export const formatSalaryRange = (
+  min?: number | null,
+  max?: number | null,
+  fallback = "Non renseigné",
+) => {
+  if (min && max) {
+    return min === max
+      ? formatEuro(min)
+      : `${min.toLocaleString(LOCALE)} - ${formatEuro(max)}`;
+  }
+  if (min) return `À partir de ${formatEuro(min)}`;
+  if (max) return `Jusqu'à ${formatEuro(max)}`;
+  return fallback;
+};

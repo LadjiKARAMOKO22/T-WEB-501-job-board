@@ -29,7 +29,13 @@ export default function ProfilePage() {
   const { user, updateUser, logout } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = searchParams.get("tab") || "profile";
+  // Un recruteur ne postule pas : pas d'onglet « Mes candidatures »
+  const showApplications = user?.role !== "RECRUITER";
+  const requestedTab = searchParams.get("tab");
+  const activeTab =
+    requestedTab === "applications" && showApplications
+      ? "applications"
+      : "profile";
   const setActiveTab = (tab: string) => {
     setSearchParams({ tab });
   };
@@ -200,12 +206,14 @@ export default function ProfilePage() {
           >
             Informations
           </TabsTrigger>
-          <TabsTrigger
-            value="applications"
-            className="flex-none! rounded-none! border-0! border-b-2! border-transparent px-4 py-3 font-medium text-slate-500 hover:text-slate-900 data-active:border-black data-active:text-black data-active:shadow-none! data-active:bg-transparent!"
-          >
-            Mes candidatures
-          </TabsTrigger>
+          {showApplications && (
+            <TabsTrigger
+              value="applications"
+              className="flex-none! rounded-none! border-0! border-b-2! border-transparent px-4 py-3 font-medium text-slate-500 hover:text-slate-900 data-active:border-black data-active:text-black data-active:shadow-none! data-active:bg-transparent!"
+            >
+              Mes candidatures
+            </TabsTrigger>
+          )}
         </TabsList>
 
         {/* ── Tab Informations ── */}
@@ -486,9 +494,11 @@ export default function ProfilePage() {
         </TabsContent>
 
         {/* ── Tab Candidatures ── */}
-        <TabsContent value="applications" className="space-y-8">
-          <ProfileApplicationsTab />
-        </TabsContent>
+        {showApplications && (
+          <TabsContent value="applications" className="space-y-8">
+            <ProfileApplicationsTab />
+          </TabsContent>
+        )}
       </Tabs>
 
       <DeleteAccountModal

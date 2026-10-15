@@ -45,4 +45,12 @@ export const queryKeys = {
     all: ["applications"] as const,
     mine: () => [...queryKeys.applications.all, "mine"] as const,
   },
+
+  recruiter: {
+    all: ["recruiter"] as const,
+    offers: () => [...queryKeys.recruiter.all, "offers"] as const,
+    company: () => [...queryKeys.recruiter.all, "company"] as const,
+    applications: (offerId: string | number) =>
+      [...queryKeys.recruiter.all, "applications", String(offerId)] as const,
+  },
 } as const;

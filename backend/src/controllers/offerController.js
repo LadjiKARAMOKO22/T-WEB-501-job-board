@@ -36,6 +36,17 @@ async function getMyOffers(req, res) {
   }
 }
 
+// Entreprise du recruteur connecté ({ company: null } s'il n'en a pas encore)
+async function getMyCompany(req, res) {
+  try {
+    const company = await offerService.getMyCompany(req.user.id);
+    return res.status(200).json({ company });
+  } catch (error) {
+    console.error("Erreur getMyCompany :", error);
+    return res.status(error.status || 500).json({ message: error.message || "Erreur serveur." });
+  }
+}
+
 // Création d'une offre (RECRUITER ou ADMIN)
 async function createOffer(req, res) {
   try {
@@ -91,6 +102,7 @@ module.exports = {
   getOffers,
   getOfferById,
   getMyOffers,
+  getMyCompany,
   createOffer,
   updateOffer,
   deleteOffer,

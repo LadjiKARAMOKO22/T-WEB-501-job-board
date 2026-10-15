@@ -15,6 +15,7 @@ import UnauthorizedPage from "./pages/Errors/UnauthorizedPage.jsx";
 import AdminPage from "./pages/Admin/AdminPage.jsx";
 import AdminUserPage from "./pages/Admin/AdminUserPage.jsx";
 import ProfilePage from "./pages/Profile/ProfilePage";
+import RecruiterPage from "./pages/Recruiter/RecruiterPage";
 
 export default function App() {
   return (
@@ -34,6 +35,13 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<MainLayout />}>
           <Route path="/profile" element={<ProfilePage />} />
+        </Route>
+      </Route>
+
+      {/* Espace recruteur (RECRUITER uniquement) */}
+      <Route element={<ProtectedRoute allowedRoles={["RECRUITER"]} />}>
+        <Route element={<MainLayout />}>
+          <Route path="/recruiter" element={<RecruiterPage />} />
         </Route>
       </Route>
 
