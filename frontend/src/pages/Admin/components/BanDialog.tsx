@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { formatLongDateTime } from "@/lib/formatters";
 import { Check, ChevronDown } from "lucide-react";
 import React, { useEffect, useState } from "react";
 
@@ -100,13 +101,7 @@ export function BanDialog({
         : parseInt(duration, 10);
     const date = new Date();
     date.setDate(date.getDate() + days);
-    return date.toLocaleDateString("fr-FR", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    return formatLongDateTime(date);
   };
 
   const selectedDurationLabel =

@@ -117,6 +117,22 @@ export interface ApplicationPayload {
   message?: string;
 }
 
+/** Statut d'une candidature */
+export type ApplicationStatus = "pending" | "accepted" | "rejected";
+
+/** Candidature renvoyée par GET /api/applications/me */
+export interface Application {
+  id: number;
+  offer_id: number;
+  message: string | null;
+  status: ApplicationStatus;
+  created_at: string;
+  title: string;
+  city: string;
+  contract_type: ContractType;
+  company_name: string;
+}
+
 // ── Admin ────────────────────────────────────────
 
 export interface AdminUser {
@@ -124,6 +140,7 @@ export interface AdminUser {
   firstname: string;
   lastname: string;
   email: string;
+  role: UserRole;
   date?: string;
   banned_until?: string | null;
   ban_reason?: string | null;
@@ -138,6 +155,50 @@ export interface AdminCompany {
   offers?: number;
   banned_until?: string | null;
   ban_reason?: string | null;
+}
+
+export interface AdminOfferApplication {
+  id: number;
+  user_id?: number | null;
+  firstname: string;
+  lastname: string;
+  email: string;
+  phone?: string | null;
+  message?: string | null;
+  status: "PENDING" | "ACCEPTED" | "REJECTED";
+  created_at: string;
+}
+
+export interface AdminOffer {
+  id: number;
+  title: string;
+  description?: string | null;
+  city?: string | null;
+  contract_type: ContractType;
+  salary_min?: number | null;
+  salary_max?: number | null;
+  working_time?: string | null;
+  isAvailable: boolean;
+  created_at: string;
+  company_name: string;
+  owner: {
+    id: number;
+    firstname: string;
+    lastname: string;
+    email: string;
+  };
+  applications: AdminOfferApplication[];
+}
+
+export interface AdminOfferUpdatePayload {
+  title?: string;
+  description?: string;
+  city?: string;
+  contract_type?: ContractType;
+  salary_min?: number | null;
+  salary_max?: number | null;
+  working_time?: string;
+  isAvailable?: boolean;
 }
 
 // ── CV / Resume ───────────────────────────────────

@@ -2,7 +2,7 @@ import { QueryClient } from "@tanstack/react-query";
 
 /**
  * Configuration optimisée de TanStack Query
- * 
+ *
  * - staleTime (2 min) : Les données sont considérées fraîches pendant 2 minutes,
  *   évitant les refetchs inutiles lors des navigations rapides.
  * - gcTime (10 min) : Les données restent en mémoire 10 minutes après démontage.

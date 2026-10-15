@@ -35,24 +35,10 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import { formatDateTime } from "@/lib/formatters";
 import type { AdminCompany } from "../../../types";
 
 const ITEMS_PER_PAGE = 5;
-
-const formatDate = (dateString?: string) => {
-  if (!dateString) return "N/A";
-  try {
-    return new Intl.DateTimeFormat("fr-FR", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date(dateString));
-  } catch (e) {
-    return dateString;
-  }
-};
 
 const getStatus = (c: AdminCompany) => {
   if (!c.banned_until) return "Vérifié";
@@ -149,7 +135,7 @@ export function AdminCompaniesTab({
                         {c.email}
                       </TableCell>
                       <TableCell className="text-slate-500">
-                        {formatDate(c.date)}
+                        {formatDateTime(c.date)}
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-col items-start gap-0.5">
@@ -166,7 +152,7 @@ export function AdminCompaniesTab({
                             }
                             title={
                               c.banned_until
-                                ? `Jusqu'au : ${formatDate(c.banned_until)}`
+                                ? `Jusqu'au : ${formatDateTime(c.banned_until)}`
                                 : undefined
                             }
                           >
