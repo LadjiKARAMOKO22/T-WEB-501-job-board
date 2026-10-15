@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { Briefcase, Loader2, ArrowLeft } from "lucide-react";
 import { getOfferById } from "../../api/offers";
 import ApplyForm from "../../components/ApplyForm";
@@ -15,6 +15,7 @@ const contractLabel: Record<ContractType, string> = {
 
 // Page de détail d'une offre : /offers/:id
 export default function OfferDetailPage() {
+  const navigate = useNavigate();
   const { id } = useParams<{ id: string }>(); // l'id lu dans l'URL (toujours une string)
   const [offer, setOffer] = useState<Offer | null>(null);
   const [loading, setLoading] = useState(true);
@@ -62,9 +63,12 @@ export default function OfferDetailPage() {
   // 3. Offre affichée
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-10">
-      <Link to="/" className="mb-6 flex items-center gap-1 text-sm text-slate-500 hover:underline">
-        <ArrowLeft size={16} /> Retour
-      </Link>
+      <button
+          onClick={() => navigate(-1)}
+          className="mb-6 flex items-center gap-1 text-sm text-slate-500 hover:underline">
+          <ArrowLeft size={16} /> Retour
+      </button>
+
 
       {/* En-tête : titre, entreprise, ville · contrat, bouton Postuler */}
       <div className="flex flex-wrap items-start justify-between gap-4">
