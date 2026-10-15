@@ -10,6 +10,7 @@ import LoginPage from "./pages/Auth/LoginPage.jsx";
 import RegisterPage from "./pages/Auth/RegisterPage.jsx";
 import NotFoundPage from "./pages/Errors/NotFoundPage.jsx";
 import UnauthorizedPage from "./pages/Errors/UnauthorizedPage.jsx";
+import CityOffersPage from "./pages/Jobs/CityOffersPage.jsx";
 
 // Pages protégées
 import AdminPage from "./pages/Admin/AdminPage.jsx";
@@ -24,6 +25,7 @@ export default function App() {
       <Route element={<MainLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/jobs" element={<JobsPage />} />
+        <Route path="/villes/:city" element={<CityOffersPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/unauthorized" element={<UnauthorizedPage />} />

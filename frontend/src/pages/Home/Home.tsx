@@ -21,7 +21,7 @@ import SearchHero from "../../components/SearchHero";
 import OfferPreviewCard from "../../components/OfferPreviewCard";
 import Footer from "../../components/Footer";
 import { useOffers } from "../../hooks";
-import type { Offer, OfferFilters } from "../../types";
+import type { OfferFilters } from "../../types";
 
 // Les métiers de la section "Explorez par métier"
 const categories = [
@@ -50,8 +50,7 @@ export default function Home() {
     city: "",
     contract: "",
   });
-  const [selected, setSelected] = useState<Offer | null>(null); // offre ouverte via "Voir l'offre"
-  let navigate = useNavigate();
+  let navigate = useNavigate()
   // Récupération des offres optimisée avec TanStack Query
   const { data, isLoading: loading } = useOffers(filters);
   const offers = data?.offers ?? [];
@@ -192,13 +191,10 @@ export default function Home() {
                       <p className="text-sm">{count} offre(s)</p>
                     </div>
 
-                    {/* "Voir les offres" ouvre /jobs filtré sur la ville */}
+                    {/* "Voir les offres" ouvre la page de la ville /villes/:city */}
                     <button
-                      onClick={() =>
-                        navigate(`/jobs?city=${encodeURIComponent(name)}`)
-                      }
-                      className="relative self-start rounded-full bg-white px-6 py-3 font-medium text-slate-900 hover:bg-slate-100"
-                    >
+                      onClick={() => navigate(`/villes/${encodeURIComponent(name)}`)}
+                      className="relative self-start rounded-full bg-white px-6 py-3 font-medium text-slate-900 hover:bg-slate-100">
                       Voir les offres
                     </button>
                   </div>
