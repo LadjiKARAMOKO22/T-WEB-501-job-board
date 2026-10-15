@@ -6,10 +6,12 @@ import {
   formatDateTime,
   getInitials,
 } from "@/lib/formatters";
+import { getResumeUrl } from "@/lib/resume";
 import { cn } from "cn";
 import {
   BellRing,
   Check,
+  FileText,
   Mail,
   MailWarning,
   Phone,
@@ -96,6 +98,17 @@ export function ApplicationCard({
               >
                 <Phone className="h-3.5 w-3.5" />
                 {application.phone}
+              </a>
+            )}
+            {application.resume_path && (
+              <a
+                href={getResumeUrl(application.resume_path)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-w-0 items-center gap-1 text-slate-600 hover:text-brand hover:underline"
+              >
+                <FileText className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{application.resume_name}</span>
               </a>
             )}
           </div>
