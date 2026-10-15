@@ -1,7 +1,11 @@
 import { AlertCircle, Loader2, Save, Trash2, Upload } from "lucide-react";
 import { ChangeEvent, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useUpdateProfile, useUpdatePassword, useDeleteAccount } from "../../hooks";
+import {
+  useUpdateProfile,
+  useUpdatePassword,
+  useDeleteAccount,
+} from "../../hooks";
 import { Button } from "../../components/ui/button";
 import {
   Card,
@@ -358,7 +362,9 @@ export default function ProfilePage() {
                   ) : (
                     <Save size={16} />
                   )}
-                  {loading ? "Enregistrement..." : "Enregistrer les modifications"}
+                  {loading
+                    ? "Enregistrement..."
+                    : "Enregistrer les modifications"}
                 </Button>
               </CardFooter>
             </Card>
@@ -371,7 +377,9 @@ export default function ProfilePage() {
           <Card>
             <CardHeader>
               <CardTitle>Sécurité du compte</CardTitle>
-              <CardDescription>Modifiez votre mot de passe actuel.</CardDescription>
+              <CardDescription>
+                Modifiez votre mot de passe actuel.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               {passwordError && (
@@ -448,7 +456,9 @@ export default function ProfilePage() {
                 ) : (
                   <Save size={16} />
                 )}
-                {passwordLoading ? "Mise à jour..." : "Modifier le mot de passe"}
+                {passwordLoading
+                  ? "Mise à jour..."
+                  : "Modifier le mot de passe"}
               </Button>
             </CardFooter>
           </Card>

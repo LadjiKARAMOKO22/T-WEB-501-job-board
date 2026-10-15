@@ -1,17 +1,10 @@
 import { useEffect, useState } from "react";
+import { formatContractType } from "../../lib/formatters";
 import { useParams, Link } from "react-router-dom";
 import { Briefcase, Loader2, ArrowLeft } from "lucide-react";
 import { getOfferById } from "../../api/offers";
 import ApplyForm from "../../components/ApplyForm";
-import type { Offer, ContractType } from "../../types";
-
-// Texte affiché pour chaque type de contrat
-const contractLabel: Record<ContractType, string> = {
-  CDI: "CDI",
-  CDD: "CDD",
-  ALT: "Alternance",
-  STAGE: "Stage",
-};
+import type { Offer } from "../../types";
 
 // Page de détail d'une offre : /offers/:id
 export default function OfferDetailPage() {
@@ -48,8 +41,13 @@ export default function OfferDetailPage() {
   if (!offer) {
     return (
       <div className="py-24 text-center">
-        <p className="text-slate-600">Cette offre n'existe pas ou n'est plus disponible.</p>
-        <Link to="/" className="mt-4 inline-block font-semibold text-brand hover:underline">
+        <p className="text-slate-600">
+          Cette offre n'existe pas ou n'est plus disponible.
+        </p>
+        <Link
+          to="/"
+          className="mt-4 inline-block font-semibold text-brand hover:underline"
+        >
           Retour aux offres
         </Link>
       </div>
@@ -62,7 +60,10 @@ export default function OfferDetailPage() {
   // 3. Offre affichée
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-10">
-      <Link to="/" className="mb-6 flex items-center gap-1 text-sm text-slate-500 hover:underline">
+      <Link
+        to="/"
+        className="mb-6 flex items-center gap-1 text-sm text-slate-500 hover:underline"
+      >
         <ArrowLeft size={16} /> Retour
       </Link>
 
@@ -72,7 +73,7 @@ export default function OfferDetailPage() {
           <h1 className="text-3xl text-slate-900 md:text-4xl">{offer.title}</h1>
           <p className="mt-3 text-slate-800 underline">{offer.company}</p>
           <p className="mt-3 font-semibold text-slate-900">
-            {offer.city} · {contractLabel[offer.contractType] ?? offer.contractType}
+            {offer.city} · {formatContractType(offer.contractType)}
           </p>
         </div>
         <button
@@ -93,10 +94,14 @@ export default function OfferDetailPage() {
       {/* Badges : salaire, temps de travail */}
       <div className="mt-8 flex flex-wrap gap-3 text-sm text-slate-800">
         {offer.salary && (
-          <span className="rounded bg-slate-100 px-3 py-2 font-bold">{offer.salary}</span>
+          <span className="rounded bg-slate-100 px-3 py-2 font-bold">
+            {offer.salary}
+          </span>
         )}
         {offer.workingTime && (
-          <span className="rounded bg-slate-100 px-3 py-2">{offer.workingTime}</span>
+          <span className="rounded bg-slate-100 px-3 py-2">
+            {offer.workingTime}
+          </span>
         )}
       </div>
 

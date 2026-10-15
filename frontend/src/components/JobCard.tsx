@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { formatContractType } from "../lib/formatters";
 import {
   MapPin,
   Euro,
@@ -20,13 +21,6 @@ const contractStyle: Record<ContractType, string> = {
   ALT: "bg-violet-100 text-violet-700",
   STAGE: "bg-amber-100 text-amber-700",
 };
-const contractLabel: Record<ContractType, string> = {
-  CDI: "CDI",
-  CDD: "CDD",
-  ALT: "Alternance",
-  STAGE: "Stage",
-};
-
 interface JobCardProps {
   offer: Offer;
 }
@@ -91,7 +85,7 @@ export default function JobCard({ offer }: JobCardProps) {
             <span
               className={`rounded-full px-3 py-1 font-semibold ${contractStyle[offer.contractType] ?? "bg-slate-100"}`}
             >
-              {contractLabel[offer.contractType] ?? offer.contractType}
+              {formatContractType(offer.contractType)}
             </span>
             {offer.city && (
               <span className="flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1">
