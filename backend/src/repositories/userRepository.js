@@ -63,12 +63,27 @@ async function findUsersByRoles(roles) {
   return rows;
 }
 
+// Colonnes modifiables via updateUser. Les noms de colonnes ne pouvant pas être
+// paramétrés en SQL, toute clé absente de cette liste est ignorée.
+// Le rôle passe uniquement par promoteUser / demoteUser.
+const UPDATABLE_COLUMNS = new Set([
+  "firstname",
+  "lastname",
+  "email",
+  "phone",
+  "address",
+  "profile_picture",
+  "password",
+  "banned_until",
+  "ban_reason",
+]);
+
 async function updateUser(id, updateData) {
   const fields = [];
   const values = [];
 
   for (const [key, value] of Object.entries(updateData)) {
-    if (value !== undefined) {
+    if (UPDATABLE_COLUMNS.has(key) && value !== undefined) {
       fields.push(`${key} = ?`);
       values.push(value);
     }

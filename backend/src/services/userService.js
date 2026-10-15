@@ -9,7 +9,16 @@ async function getUserProfile(userId) {
   return user;
 }
 
+async function assertEmailAvailable(userId, email) {
+  if (!email) return;
+  const existing = await userRepository.findUserByEmail(email);
+  if (existing && existing.id !== Number(userId)) {
+    throw new Error("Cet email est déjà utilisé par un autre compte");
+  }
+}
+
 async function updateUserProfile(userId, updateData) {
+  await assertEmailAvailable(userId, updateData.email);
   const success = await userRepository.updateUser(userId, updateData);
   if (!success) {
     throw new Error("Erreur lors de la mise à jour du profil");
@@ -47,6 +56,7 @@ async function updateUserPassword(userId, currentPassword, newPassword) {
 }
 
 module.exports = {
+  assertEmailAvailable,
   getUserProfile,
   updateUserProfile,
   deleteUserAccount,
