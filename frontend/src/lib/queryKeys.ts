@@ -35,6 +35,7 @@ export const queryKeys = {
     all: ["admin"] as const,
     students: () => [...queryKeys.admin.all, "students"] as const,
     recruiters: () => [...queryKeys.admin.all, "recruiters"] as const,
+    offers: () => [...queryKeys.admin.all, "offers"] as const,
     users: () => [...queryKeys.admin.all, "users"] as const,
     user: (id: string | number) =>
       [...queryKeys.admin.users(), String(id)] as const,

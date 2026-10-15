@@ -21,6 +21,16 @@ async function getRecruiters(req, res) {
   }
 }
 
+async function getOffers(req, res) {
+  try {
+    const offers = await adminService.getAllOffersWithApplications();
+    return res.status(200).json({ offers });
+  } catch (error) {
+    console.error("Erreur getOffers admin :", error);
+    return res.status(500).json({ message: "Erreur serveur." });
+  }
+}
+
 async function promoteUser(req, res) {
   try {
     const user = await adminService.promoteUser(req.params.id);
@@ -95,6 +105,7 @@ async function deleteUser(req, res) {
 module.exports = {
   getStudents,
   getRecruiters,
+  getOffers,
   promoteUser,
   demoteUser,
   getUser,

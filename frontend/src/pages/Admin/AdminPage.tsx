@@ -19,27 +19,30 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Home } from "lucide-react";
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import {
+  useAdminOffers,
   useAdminRecruiters,
   useAdminStudents,
+  useDeleteAdminOffer,
   useDeleteAdminUser,
   useDemoteAdminUser,
   usePromoteAdminUser,
+  useUpdateAdminOffer,
   useUpdateAdminUser,
 } from "../../hooks";
 
 import { DeleteAccountModal } from "../../components/DeleteAccountModal";
 import Navbar from "../../components/Navbar";
 import { AdminCompaniesTab } from "./components/AdminCompaniesTab";
+import { AdminOffersTab } from "./components/AdminOffersTab";
 import { AdminOverviewTab } from "./components/AdminOverviewTab";
 import { AdminUsersTab } from "./components/AdminUsersTab";
 import { BanDialog } from "./components/BanDialog";
 
 export default function AdminPage() {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get("tab") || "overview";
   const setActiveTab = (tab: string) => {
@@ -85,11 +88,14 @@ export default function AdminPage() {
   // Queries TanStack Query optimisées via nos custom hooks
   const { data: users = [] } = useAdminStudents();
   const { data: companies = [] } = useAdminRecruiters();
+  const { data: offers = [] } = useAdminOffers();
 
   // Mutations TanStack Query avec invalidation automatique de cache
   const updateAdminUserMutation = useUpdateAdminUser();
   const promoteAdminUserMutation = usePromoteAdminUser();
   const demoteAdminUserMutation = useDemoteAdminUser();
+  const updateAdminOfferMutation = useUpdateAdminOffer();
+  const deleteAdminOfferMutation = useDeleteAdminOffer();
   const deleteAdminUserMutation = useDeleteAdminUser();
 
   const handleConfirmAction = async () => {
@@ -136,6 +142,17 @@ export default function AdminPage() {
         await demoteAdminUserMutation.mutateAsync(id);
       },
     });
+  };
+
+  const handleUpdateOffer = async (
+    id: number,
+    data: Parameters<typeof updateAdminOfferMutation.mutateAsync>[0]["data"],
+  ) => {
+    await updateAdminOfferMutation.mutateAsync({ id, data });
+  };
+
+  const handleDeleteOffer = async (id: number) => {
+    await deleteAdminOfferMutation.mutateAsync(id);
   };
 
   const handleConfirmDeleteUser = async () => {
@@ -245,6 +262,12 @@ export default function AdminPage() {
             >
               Entreprises
             </TabsTrigger>
+            <TabsTrigger
+              value="offers"
+              className="flex-none! rounded-none! border-0! border-b-2! border-transparent px-4 py-3 font-medium text-slate-500 hover:text-slate-900 data-active:border-black data-active:text-black data-active:shadow-none! data-active:bg-transparent!"
+            >
+              Offres
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-8">
@@ -271,6 +294,14 @@ export default function AdminPage() {
               companies={companies}
               onBanUser={handleBanUser}
               onDeleteUser={handleDeleteUser}
+            />
+          </TabsContent>
+
+          <TabsContent value="offers" className="space-y-4">
+            <AdminOffersTab
+              offers={offers}
+              onUpdateOffer={handleUpdateOffer}
+              onDeleteOffer={handleDeleteOffer}
             />
           </TabsContent>
         </Tabs>

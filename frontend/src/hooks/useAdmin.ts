@@ -1,7 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminApi } from "../api/adminApi";
 import { queryKeys } from "../lib/queryKeys";
-import type { AdminCompany, AdminUser } from "../types";
+import type {
+  AdminCompany,
+  AdminOffer,
+  AdminOfferUpdatePayload,
+  AdminUser,
+} from "../types";
 
 /**
  * Hook pour récupérer la liste des étudiants (Espace Admin)
@@ -20,6 +25,46 @@ export function useAdminRecruiters() {
   return useQuery<AdminCompany[]>({
     queryKey: queryKeys.admin.recruiters(),
     queryFn: adminApi.getRecruiters,
+  });
+}
+
+/**
+ * Hook pour récupérer toutes les offres avec leur auteur et leurs candidatures.
+ */
+export function useAdminOffers() {
+  return useQuery<AdminOffer[]>({
+    queryKey: queryKeys.admin.offers(),
+    queryFn: adminApi.getOffers,
+  });
+}
+
+export function useUpdateAdminOffer() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: number | string;
+      data: AdminOfferUpdatePayload;
+    }) => adminApi.updateOffer(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.offers() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.offers.all });
+    },
+  });
+}
+
+export function useDeleteAdminOffer() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: number | string) => adminApi.deleteOffer(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.offers() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.offers.all });
+    },
   });
 }
 
