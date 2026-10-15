@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AxiosError } from "axios";
 import {
   AlertCircle,
   Briefcase,
@@ -13,7 +14,6 @@ import {
 import { type ChangeEvent, type SyntheticEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { AxiosError } from "axios";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -44,11 +44,11 @@ export default function LoginPage() {
 
     try {
       setLoading(true);
-      await login({
+      const { user } = await login({
         email: formData.email,
         password: formData.password,
       });
-      navigate("/");
+      navigate(user.role === "ADMIN" ? "/admin" : "/");
     } catch (error: unknown) {
       const axiosErr = error as AxiosError<{ message?: string }>;
       const message =

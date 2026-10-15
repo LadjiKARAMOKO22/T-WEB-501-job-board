@@ -14,7 +14,7 @@ export function normalizeOffer(row: OfferRow): Offer {
     id: row.id ?? row.offer_id ?? 0,
     title: row.title,
     company:
-    row.company_name ?? row.structure_name ?? row.company ?? "Entreprise",
+      row.company_name ?? row.structure_name ?? row.company ?? "Entreprise",
     image: row.image ?? null,
     logo: row.logo ?? null,
     city: row.city,
@@ -50,7 +50,8 @@ export async function getOfferById(
     const { data } = await api.get(`/offers/${id}`);
     return normalizeOffer(data);
   } catch {
-  return mockOffers.find((o) => o.id === Number(id)) as Offer | undefined;  }
+    return mockOffers.find((o) => o.id === Number(id)) as Offer | undefined;
+  }
 }
 
 // POST /api/applications -> enregistre une candidature

@@ -14,6 +14,7 @@ import { useAdminUser, useUpdateAdminUser } from "../../hooks";
 
 import { AdminUserPhotoCard } from "./components/AdminUserPhotoCard";
 import { AdminUserInfoCard } from "./components/AdminUserInfoCard";
+import Navbar from "../../components/Navbar";
 
 export default function AdminUserPage() {
   const { id } = useParams<{ id: string }>();
@@ -96,15 +97,7 @@ export default function AdminUserPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-white px-4 md:px-6 shadow-sm">
-        <Link
-          to="/admin"
-          className="flex items-center gap-2 font-bold text-xl text-blue-600"
-        >
-          <ShieldCheck className="w-6 h-6 text-indigo-600" />
-          <span className="hidden md:inline">Administration</span>
-        </Link>
-      </header>
+      <Navbar />
 
       <main className="flex-1 p-4 md:p-8 max-w-4xl mx-auto w-full">
         <div className="mb-8">

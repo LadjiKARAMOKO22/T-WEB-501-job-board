@@ -1,13 +1,3 @@
-import { useAuth } from "../../context/AuthContext";
-import { Home } from "lucide-react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { useState } from "react";
-import {
-  useAdminStudents,
-  useAdminRecruiters,
-  useUpdateAdminUser,
-  useDeleteAdminUser,
-} from "../../hooks";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,22 +13,36 @@ import {
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
-  BreadcrumbSeparator,
   BreadcrumbPage,
+  BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { AdminUser, AdminCompany } from "../../types";
+import { Home } from "lucide-react";
+import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import {
+  useAdminOffers,
+  useAdminRecruiters,
+  useAdminStudents,
+  useDeleteAdminOffer,
+  useDeleteAdminUser,
+  useDemoteAdminUser,
+  usePromoteAdminUser,
+  useUpdateAdminOffer,
+  useUpdateAdminUser,
+} from "../../hooks";
 
-import { AdminHeader } from "./components/AdminHeader";
+import { DeleteAccountModal } from "../../components/DeleteAccountModal";
+import Navbar from "../../components/Navbar";
+import { AdminCompaniesTab } from "./components/AdminCompaniesTab";
+import { AdminOffersTab } from "./components/AdminOffersTab";
 import { AdminOverviewTab } from "./components/AdminOverviewTab";
 import { AdminUsersTab } from "./components/AdminUsersTab";
-import { AdminCompaniesTab } from "./components/AdminCompaniesTab";
 import { BanDialog } from "./components/BanDialog";
-import { DeleteAccountModal } from "../../components/DeleteAccountModal";
 
 export default function AdminPage() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get("tab") || "overview";
   const setActiveTab = (tab: string) => {
@@ -84,15 +88,15 @@ export default function AdminPage() {
   // Queries TanStack Query optimisées via nos custom hooks
   const { data: users = [] } = useAdminStudents();
   const { data: companies = [] } = useAdminRecruiters();
+  const { data: offers = [] } = useAdminOffers();
 
   // Mutations TanStack Query avec invalidation automatique de cache
   const updateAdminUserMutation = useUpdateAdminUser();
+  const promoteAdminUserMutation = usePromoteAdminUser();
+  const demoteAdminUserMutation = useDemoteAdminUser();
+  const updateAdminOfferMutation = useUpdateAdminOffer();
+  const deleteAdminOfferMutation = useDeleteAdminOffer();
   const deleteAdminUserMutation = useDeleteAdminUser();
-
-  const handleLogout = () => {
-    logout();
-    navigate("/login");
-  };
 
   const handleConfirmAction = async () => {
     try {
@@ -112,6 +116,43 @@ export default function AdminPage() {
       userId: id,
       userName: name,
     });
+  };
+
+  const handlePromoteUser = (id: number, name?: string) => {
+    setDialogConfig({
+      isOpen: true,
+      title: "Promouvoir en administrateur",
+      description: `Voulez-vous promouvoir ${name || "cet utilisateur"} en administrateur ?`,
+      actionLabel: "Promouvoir",
+      actionVariant: "default",
+      onConfirm: async () => {
+        await promoteAdminUserMutation.mutateAsync(id);
+      },
+    });
+  };
+
+  const handleDemoteUser = (id: number, name?: string) => {
+    setDialogConfig({
+      isOpen: true,
+      title: "Rétrograder l'administrateur",
+      description: `Voulez-vous rétrograder ${name || "cet administrateur"} en utilisateur ?`,
+      actionLabel: "Rétrograder",
+      actionVariant: "destructive",
+      onConfirm: async () => {
+        await demoteAdminUserMutation.mutateAsync(id);
+      },
+    });
+  };
+
+  const handleUpdateOffer = async (
+    id: number,
+    data: Parameters<typeof updateAdminOfferMutation.mutateAsync>[0]["data"],
+  ) => {
+    await updateAdminOfferMutation.mutateAsync({ id, data });
+  };
+
+  const handleDeleteOffer = async (id: number) => {
+    await deleteAdminOfferMutation.mutateAsync(id);
   };
 
   const handleConfirmDeleteUser = async () => {
@@ -178,7 +219,7 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      <AdminHeader user={user} onLogout={handleLogout} />
+      <Navbar />
 
       <main className="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full">
         <div className="mb-8">
@@ -221,6 +262,12 @@ export default function AdminPage() {
             >
               Entreprises
             </TabsTrigger>
+            <TabsTrigger
+              value="offers"
+              className="flex-none! rounded-none! border-0! border-b-2! border-transparent px-4 py-3 font-medium text-slate-500 hover:text-slate-900 data-active:border-black data-active:text-black data-active:shadow-none! data-active:bg-transparent!"
+            >
+              Offres
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-8">
@@ -234,6 +281,9 @@ export default function AdminPage() {
           <TabsContent value="users" className="space-y-4">
             <AdminUsersTab
               users={users}
+              currentUserId={user?.id}
+              onPromoteUser={handlePromoteUser}
+              onDemoteUser={handleDemoteUser}
               onBanUser={handleBanUser}
               onDeleteUser={handleDeleteUser}
             />
@@ -244,6 +294,14 @@ export default function AdminPage() {
               companies={companies}
               onBanUser={handleBanUser}
               onDeleteUser={handleDeleteUser}
+            />
+          </TabsContent>
+
+          <TabsContent value="offers" className="space-y-4">
+            <AdminOffersTab
+              offers={offers}
+              onUpdateOffer={handleUpdateOffer}
+              onDeleteOffer={handleDeleteOffer}
             />
           </TabsContent>
         </Tabs>

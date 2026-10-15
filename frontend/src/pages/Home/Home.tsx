@@ -1,7 +1,22 @@
-import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext,} from "@/components/ui/carousel";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselPrevious,
+  CarouselNext,
+} from "@/components/ui/carousel";
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
-import { Server, Cloud, Code, Headphones, Network, ShieldCheck, ArrowRight, Loader2,} from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  Server,
+  Cloud,
+  Code,
+  Headphones,
+  Network,
+  ShieldCheck,
+  ArrowRight,
+  Loader2,
+} from "lucide-react";
 import SearchHero from "../../components/SearchHero";
 import OfferPreviewCard from "../../components/OfferPreviewCard";
 import Footer from "../../components/Footer";
@@ -20,16 +35,14 @@ const categories = [
 
 // Les villes de la section "Explorez par ville"
 const cities = [
-  
-  { name: "Paris", image: "/cities/paris.jpg"},
-  { name: "Lyon", image: "/cities/lyon.jpg"},
-  { name: "Marseille", image: "/cities/marseille.jpg"},
-  { name: "Lille", image: "/cities/lille.jpg"},
-  { name: "Nantes", image: "/cities/nantes.jpg"},
-  { name: "Toulouse", image: "/cities/toulouse.jpg"},
-  { name: "Monaco", image: "/cities/monaco.jpg"},
-
-]; 
+  { name: "Paris", image: "/cities/paris.jpg" },
+  { name: "Lyon", image: "/cities/lyon.jpg" },
+  { name: "Marseille", image: "/cities/marseille.jpg" },
+  { name: "Lille", image: "/cities/lille.jpg" },
+  { name: "Nantes", image: "/cities/nantes.jpg" },
+  { name: "Toulouse", image: "/cities/toulouse.jpg" },
+  { name: "Monaco", image: "/cities/monaco.jpg" },
+];
 
 export default function Home() {
   const [filters, setFilters] = useState<OfferFilters>({
@@ -92,8 +105,7 @@ export default function Home() {
       <main
         id="offres"
         className="mx-auto w-full max-w-5xl flex-1 scroll-mt-20 px-4 py-12"
-    >
-
+      >
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="text-2xl font-extrabold text-slate-900">
@@ -147,8 +159,6 @@ export default function Home() {
             <CarouselNext />
           </Carousel>
         )}
-
-
       </main>
 
       {/* 5. Recherche par ville */}
@@ -246,7 +256,7 @@ export default function Home() {
       </section>
 
       {/* 8. Bas de page */}
-      
+
       <Footer />
     </div>
   );

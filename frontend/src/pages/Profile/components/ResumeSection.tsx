@@ -25,19 +25,12 @@ import {
   CardHeader,
   CardTitle,
 } from "../../../components/ui/card";
+import { formatDate, formatFileSize } from "@/lib/formatters";
 import type { Resume } from "../../../types";
 
 const SERVER_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5001/api"
 ).replace(/\/api\/?$/, "");
-
-function formatFileSize(bytes: number): string {
-  if (!bytes || bytes <= 0) return "0 Ko";
-  const k = 1024;
-  const sizes = ["Octets", "Ko", "Mo", "Go"];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i];
-}
 
 const MAX_RESUMES = 5;
 
@@ -317,13 +310,7 @@ export function ResumeSection() {
             <div className="grid grid-cols-1 gap-3">
               {resumes.map((resume) => {
                 const fileUrl = `${SERVER_URL}${resume.file_path}`;
-                const formattedDate = new Date(
-                  resume.created_at,
-                ).toLocaleDateString("fr-FR", {
-                  day: "2-digit",
-                  month: "short",
-                  year: "numeric",
-                });
+                const formattedDate = formatDate(resume.created_at);
 
                 return (
                   <Attachment

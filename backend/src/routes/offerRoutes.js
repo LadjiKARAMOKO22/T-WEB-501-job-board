@@ -16,7 +16,7 @@ const recruiterOnly = [authMiddleware, requireRole("RECRUITER", "ADMIN")];
 // Routes protégées (déclarées avant /:id pour que "mine" ne soit pas pris pour un id)
 router.get("/mine", ...recruiterOnly, getMyOffers);
 router.post("/", ...recruiterOnly, createOffer);
-router.put("/:id", ...recruiterOnly, updateOffer);
+router.patch("/:id", ...recruiterOnly, updateOffer);
 router.delete("/:id", ...recruiterOnly, deleteOffer);
 
 // Routes publiques
