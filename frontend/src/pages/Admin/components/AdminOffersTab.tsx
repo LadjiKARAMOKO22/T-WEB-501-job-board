@@ -27,6 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { CONTRACT_TYPE_LABELS, formatDate } from "@/lib/formatters";
 import { cn } from "cn";
 import {
   ArrowUpDown,
@@ -57,9 +58,7 @@ import {
 } from "./AdminOfferDialog";
 import {
   contractTypeClass,
-  contractTypeLabel,
   countPendingApplications,
-  formatDate,
   getOwnerName,
 } from "./offerFormatters";
 
@@ -297,7 +296,7 @@ export function AdminOffersTab({
                 <Button variant="outline" className="h-9 bg-white">
                   {contractFilter === "ALL"
                     ? "Tous les contrats"
-                    : contractTypeLabel[contractFilter]}
+                    : CONTRACT_TYPE_LABELS[contractFilter]}
                   <ChevronDown className="h-4 w-4 text-slate-400" />
                 </Button>
               }
@@ -313,10 +312,10 @@ export function AdminOffersTab({
                 <DropdownMenuRadioItem value="ALL">
                   Tous les contrats
                 </DropdownMenuRadioItem>
-                {(Object.keys(contractTypeLabel) as ContractType[]).map(
+                {(Object.keys(CONTRACT_TYPE_LABELS) as ContractType[]).map(
                   (type) => (
                     <DropdownMenuRadioItem key={type} value={type}>
-                      {contractTypeLabel[type]}
+                      {CONTRACT_TYPE_LABELS[type]}
                     </DropdownMenuRadioItem>
                   ),
                 )}
@@ -396,7 +395,7 @@ export function AdminOffersTab({
                           variant="secondary"
                           className={contractTypeClass[offer.contract_type]}
                         >
-                          {contractTypeLabel[offer.contract_type]}
+                          {CONTRACT_TYPE_LABELS[offer.contract_type]}
                         </Badge>
                       </TableCell>
                       <TableCell>

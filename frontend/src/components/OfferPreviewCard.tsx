@@ -1,13 +1,7 @@
 import { useState } from "react";
+import { formatContractType } from "../lib/formatters";
 import { Heart } from "lucide-react";
-import type { Offer, ContractType } from "../types";
-
-const contractLabel: Record<ContractType, string> = {
-  CDI: "CDI",
-  CDD: "CDD",
-  ALT: "Alternance",
-  STAGE: "Stage",
-};
+import type { Offer } from "../types";
 
 // L'API renvoie "1 400 €" sans unité : annuel pour un CDI, mensuel sinon
 function formatSalary(offer: Offer) {
@@ -80,7 +74,7 @@ export default function OfferPreviewCard({
             <span className="rounded bg-slate-100 px-2 py-1">{offer.city}</span>
           )}
           <span className="rounded bg-slate-100 px-2 py-1">
-            {contractLabel[offer.contractType] ?? offer.contractType}
+            {formatContractType(offer.contractType)}
           </span>
           {salary && (
             <span className="rounded bg-slate-100 px-2 py-1 font-bold">

@@ -35,24 +35,10 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { formatDateTime } from "@/lib/formatters";
 import type { AdminUser } from "../../../types";
 
 const ITEMS_PER_PAGE = 5;
-
-const formatDate = (dateString?: string) => {
-  if (!dateString) return "N/A";
-  try {
-    return new Intl.DateTimeFormat("fr-FR", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date(dateString));
-  } catch (e) {
-    return dateString;
-  }
-};
 
 const getStatus = (u: AdminUser) => {
   if (!u.banned_until) return "Actif";
@@ -152,7 +138,7 @@ export function AdminUsersTab({
                         {u.email}
                       </TableCell>
                       <TableCell className="text-slate-500">
-                        {formatDate(u.date)}
+                        {formatDateTime(u.date)}
                       </TableCell>
                       <TableCell>
                         <Badge
@@ -181,7 +167,7 @@ export function AdminUsersTab({
                             }
                             title={
                               u.banned_until
-                                ? `Jusqu'au : ${formatDate(u.banned_until)}`
+                                ? `Jusqu'au : ${formatDateTime(u.banned_until)}`
                                 : undefined
                             }
                           >

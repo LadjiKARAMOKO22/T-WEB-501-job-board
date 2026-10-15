@@ -10,6 +10,11 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  CONTRACT_TYPE_LABELS,
+  formatDateTime,
+  getInitials,
+} from "@/lib/formatters";
 import { cn } from "cn";
 import {
   BriefcaseBusiness,
@@ -45,12 +50,9 @@ import {
   applicationStatusClass,
   applicationStatusLabel,
   contractTypeClass,
-  contractTypeLabel,
   countPendingApplications,
-  formatDateTime,
   formatSalary,
   getApiErrorMessage,
-  getInitials,
   getOwnerName,
   type ApplicationStatus,
 } from "./offerFormatters";
@@ -251,7 +253,7 @@ export function AdminOfferDialog({
               variant="secondary"
               className={contractTypeClass[offer.contract_type]}
             >
-              {contractTypeLabel[offer.contract_type]}
+              {CONTRACT_TYPE_LABELS[offer.contract_type]}
             </Badge>
             {pendingCount > 0 && (
               <Badge
@@ -307,7 +309,6 @@ export function AdminOfferDialog({
                   icon={<Inbox className="h-4 w-4" />}
                   label="En attente"
                   value={pendingCount.toString()}
-                  highlight={pendingCount > 0}
                 />
                 <StatTile
                   icon={<Wallet className="h-4 w-4" />}
@@ -362,7 +363,7 @@ export function AdminOfferDialog({
                   <dl className="space-y-2.5 rounded-xl border border-slate-200 p-4 text-sm">
                     <SectionTitle>Informations</SectionTitle>
                     <InfoRow label="Contrat">
-                      {contractTypeLabel[offer.contract_type]}
+                      {CONTRACT_TYPE_LABELS[offer.contract_type]}
                     </InfoRow>
                     <InfoRow label="Ville">{offer.city || "—"}</InfoRow>
                     <InfoRow label="Publication">
@@ -518,13 +519,13 @@ export function AdminOfferDialog({
                       onChange={handleChange}
                       className={cn(fieldClassName, "h-8 cursor-pointer")}
                     >
-                      {(Object.keys(contractTypeLabel) as ContractType[]).map(
-                        (type) => (
-                          <option key={type} value={type}>
-                            {contractTypeLabel[type]}
-                          </option>
-                        ),
-                      )}
+                      {(
+                        Object.keys(CONTRACT_TYPE_LABELS) as ContractType[]
+                      ).map((type) => (
+                        <option key={type} value={type}>
+                          {CONTRACT_TYPE_LABELS[type]}
+                        </option>
+                      ))}
                     </select>
                   </Field>
                   <Field label="Temps de travail" htmlFor="offer-working-time">
@@ -691,22 +692,13 @@ function StatTile({
   icon,
   label,
   value,
-  highlight = false,
 }: {
   icon: ReactNode;
   label: string;
   value: string;
-  highlight?: boolean;
 }) {
   return (
-    <div
-      className={cn(
-        "space-y-1 rounded-xl border p-3",
-        highlight
-          ? "border-amber-200 bg-amber-50"
-          : "border-slate-200 bg-slate-50",
-      )}
-    >
+    <div className="space-y-1 rounded-xl border border-slate-500 p-3">
       <p className="flex items-center gap-1.5 text-xs text-slate-500">
         {icon}
         {label}

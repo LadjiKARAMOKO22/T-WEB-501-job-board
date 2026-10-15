@@ -1,4 +1,5 @@
 import { Briefcase, Building2, Clock, Loader2, MapPin } from "lucide-react";
+import { formatContractType, formatLongDate } from "@/lib/formatters";
 import { useMyApplications } from "../../../hooks";
 import {
   Card,
@@ -27,13 +28,6 @@ const STATUS_CONFIG: Record<
   },
 };
 
-const CONTRACT_LABELS: Record<string, string> = {
-  CDI: "CDI",
-  CDD: "CDD",
-  ALT: "Alternance",
-  STAGE: "Stage",
-};
-
 function StatusBadge({ status }: { status: ApplicationStatus }) {
   const config = STATUS_CONFIG[status] ?? STATUS_CONFIG.pending;
   return (
@@ -43,14 +37,6 @@ function StatusBadge({ status }: { status: ApplicationStatus }) {
       {config.label}
     </span>
   );
-}
-
-function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
 }
 
 function ApplicationCard({ application }: { application: Application }) {
@@ -75,15 +61,14 @@ function ApplicationCard({ application }: { application: Application }) {
           </span>
           <span className="flex items-center gap-1.5">
             <Briefcase size={14} className="shrink-0" />
-            {CONTRACT_LABELS[application.contract_type] ??
-              application.contract_type}
+            {formatContractType(application.contract_type)}
           </span>
         </div>
       </div>
 
       <div className="flex items-center gap-1.5 text-xs text-slate-400 whitespace-nowrap">
         <Clock size={14} className="shrink-0" />
-        Postulé le {formatDate(application.created_at)}
+        Postulé le {formatLongDate(application.created_at)}
       </div>
     </div>
   );

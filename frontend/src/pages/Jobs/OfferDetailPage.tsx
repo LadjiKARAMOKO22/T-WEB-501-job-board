@@ -1,17 +1,10 @@
 import { useEffect, useState } from "react";
+import { formatContractType } from "../../lib/formatters";
 import { useParams, Link } from "react-router-dom";
 import { Briefcase, Loader2, ArrowLeft } from "lucide-react";
 import { getOfferById } from "../../api/offers";
 import ApplyForm from "../../components/ApplyForm";
-import type { Offer, ContractType } from "../../types";
-
-// Texte affiché pour chaque type de contrat
-const contractLabel: Record<ContractType, string> = {
-  CDI: "CDI",
-  CDD: "CDD",
-  ALT: "Alternance",
-  STAGE: "Stage",
-};
+import type { Offer } from "../../types";
 
 // Page de détail d'une offre : /offers/:id
 export default function OfferDetailPage() {
@@ -80,8 +73,7 @@ export default function OfferDetailPage() {
           <h1 className="text-3xl text-slate-900 md:text-4xl">{offer.title}</h1>
           <p className="mt-3 text-slate-800 underline">{offer.company}</p>
           <p className="mt-3 font-semibold text-slate-900">
-            {offer.city} ·{" "}
-            {contractLabel[offer.contractType] ?? offer.contractType}
+            {offer.city} · {formatContractType(offer.contractType)}
           </p>
         </div>
         <button
