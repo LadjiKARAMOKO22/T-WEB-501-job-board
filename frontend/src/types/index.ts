@@ -115,6 +115,8 @@ export interface ApplicationPayload {
   email: string;
   phone?: string;
   message?: string;
+  /** CV joint (candidat connecté uniquement) */
+  resume_id?: number;
 }
 
 /** Statut d'une candidature tel que stocké en base */
@@ -266,6 +268,9 @@ export interface OfferApplication {
   message: string | null;
   status: OfferApplicationStatus;
   created_at: string;
+  resume_id: number | null;
+  resume_name: string | null;
+  resume_path: string | null;
 }
 
 // ── Notifications ─────────────────────────────────

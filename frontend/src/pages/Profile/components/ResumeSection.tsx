@@ -1,38 +1,11 @@
-import {
-  AlertCircle,
-  CheckCircle2,
-  ExternalLink,
-  FileText,
-  FileUp,
-  Loader2,
-  Trash2,
-} from "lucide-react";
+import { AlertCircle, CheckCircle2, ExternalLink, FileText, FileUp, Loader2, Trash2 } from "lucide-react";
 import React, { useRef, useState } from "react";
 import { useResumes, useUploadResume, useDeleteResume } from "../../../hooks";
-import {
-  Attachment,
-  AttachmentAction,
-  AttachmentActions,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentMedia,
-  AttachmentTitle,
-} from "../../../components/ui/attachment";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card";
+import { Attachment, AttachmentAction, AttachmentActions, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle,} from "../../../components/ui/attachment";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../../components/ui/card";
 import { formatDate, formatFileSize } from "@/lib/formatters";
+import { MAX_RESUMES, getResumeUrl, validateResumeFile } from "@/lib/resume";
 import type { Resume } from "../../../types";
-
-const SERVER_URL = (
-  import.meta.env.VITE_API_URL || "http://localhost:5001/api"
-).replace(/\/api\/?$/, "");
-
-const MAX_RESUMES = 5;
 
 export function ResumeSection() {
   const { data: resumes = [], isLoading: loading } = useResumes();
@@ -52,7 +25,7 @@ export function ResumeSection() {
     setError(null);
     setSuccess(null);
 
-    // Vérification de la limite de 5 CVs
+    // Vérification de la limite de CVs
     if (resumes.length >= MAX_RESUMES) {
       setError(
         `Limite atteinte : vous ne pouvez enregistrer que ${MAX_RESUMES} CVs au maximum. Supprimez-en un pour en ajouter un nouveau.`,
@@ -60,22 +33,10 @@ export function ResumeSection() {
       return;
     }
 
-    // Vérification stricte du format PDF
-    const isPdfExt = file.name.toLowerCase().endsWith(".pdf");
-    const isPdfMime = file.type === "application/pdf" || file.type === "";
-
-    if (!isPdfExt || !isPdfMime) {
-      setError(
-        "Format de fichier non supporté. Veuillez importer un CV sous format PDF uniquement.",
-      );
-      return;
-    }
-
-    // Vérification de la taille max (10 Mo)
-    if (file.size > 10 * 1024 * 1024) {
-      setError(
-        "Le fichier est trop volumineux. La taille maximale autorisée est de 10 Mo.",
-      );
+    // Vérification du format (PDF) et de la taille (10 Mo)
+    const validationError = validateResumeFile(file);
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
@@ -309,7 +270,7 @@ export function ResumeSection() {
           ) : (
             <div className="grid grid-cols-1 gap-3">
               {resumes.map((resume) => {
-                const fileUrl = `${SERVER_URL}${resume.file_path}`;
+                const fileUrl = getResumeUrl(resume.file_path);
                 const formattedDate = formatDate(resume.created_at);
 
                 return (
