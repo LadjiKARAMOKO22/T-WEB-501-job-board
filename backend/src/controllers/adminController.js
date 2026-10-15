@@ -1,5 +1,18 @@
 const adminService = require("../services/adminService");
 const userRepository = require("../repositories/userRepository");
+const userService = require("../services/userService");
+const { sanitizeUserUpdate } = require("../utils/validators");
+
+const ADMIN_USER_UPDATABLE_FIELDS = [
+  "firstname",
+  "lastname",
+  "email",
+  "phone",
+  "address",
+  "profile_picture",
+  "banned_until",
+  "ban_reason",
+];
 
 async function getStudents(req, res) {
   try {
@@ -69,14 +82,18 @@ async function getUser(req, res) {
 async function updateUser(req, res) {
   try {
     const id = req.params.id;
-    const updateData = req.body;
+    // Liste blanche : le rôle passe par promote/demote, le mot de passe n'est jamais modifiable ici
+    const { data: updateData, error } = sanitizeUserUpdate(
+      req.body,
+      ADMIN_USER_UPDATABLE_FIELDS,
+    );
+    if (error) return res.status(400).json({ message: error });
 
-    // Cleanup empty strings
-    Object.keys(updateData).forEach((key) => {
-      if (updateData[key] === "undefined" || updateData[key] === "") {
-        updateData[key] = null;
-      }
-    });
+    try {
+      await userService.assertEmailAvailable(id, updateData.email);
+    } catch (emailError) {
+      return res.status(409).json({ message: emailError.message });
+    }
 
     const success = await userRepository.updateUser(id, updateData);
     if (!success)

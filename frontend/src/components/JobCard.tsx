@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { formatContractType } from "../lib/formatters";
+import { contractTypePublicClass, formatContractType } from "../lib/formatters";
 import {
   MapPin,
   Euro,
@@ -12,15 +12,8 @@ import {
 } from "lucide-react";
 import { useOffer } from "../hooks";
 import ApplyForm from "./ApplyForm";
-import type { Offer, ContractType } from "../types";
+import type { Offer } from "../types";
 
-// Couleur du badge selon le type de contrat (valeurs de la colonne contract_type)
-const contractStyle: Record<ContractType, string> = {
-  CDI: "bg-emerald-100 text-emerald-700",
-  CDD: "bg-sky-100 text-sky-700",
-  ALT: "bg-violet-100 text-violet-700",
-  STAGE: "bg-amber-100 text-amber-700",
-};
 interface JobCardProps {
   offer: Offer;
 }
@@ -83,7 +76,7 @@ export default function JobCard({ offer }: JobCardProps) {
           {/* Badges : contrat, ville, salaire */}
           <div className="mt-3 flex flex-wrap gap-2 text-sm">
             <span
-              className={`rounded-full px-3 py-1 font-semibold ${contractStyle[offer.contractType] ?? "bg-slate-100"}`}
+              className={`rounded-full px-3 py-1 font-semibold ${contractTypePublicClass[offer.contractType] ?? "bg-slate-100"}`}
             >
               {formatContractType(offer.contractType)}
             </span>

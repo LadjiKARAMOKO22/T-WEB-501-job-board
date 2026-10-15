@@ -4,6 +4,7 @@ const {
   getOffers,
   getOfferById,
   getMyOffers,
+  getMyCompany,
   createOffer,
   updateOffer,
   deleteOffer,
@@ -15,6 +16,7 @@ const recruiterOnly = [authMiddleware, requireRole("RECRUITER", "ADMIN")];
 
 // Routes protégées (déclarées avant /:id pour que "mine" ne soit pas pris pour un id)
 router.get("/mine", ...recruiterOnly, getMyOffers);
+router.get("/mine/company", ...recruiterOnly, getMyCompany);
 router.post("/", ...recruiterOnly, createOffer);
 router.patch("/:id", ...recruiterOnly, updateOffer);
 router.delete("/:id", ...recruiterOnly, deleteOffer);

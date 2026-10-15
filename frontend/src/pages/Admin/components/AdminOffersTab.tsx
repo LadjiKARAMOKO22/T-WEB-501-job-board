@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { KpiCard } from "@/components/KpiCard";
 import { Card } from "@/components/ui/card";
 import {
   DropdownMenu,
@@ -45,7 +46,7 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
-import { useState, type KeyboardEvent, type ReactNode } from "react";
+import { useState, type KeyboardEvent } from "react";
 import type {
   AdminOffer,
   AdminOfferUpdatePayload,
@@ -610,36 +611,5 @@ export function AdminOffersTab({
         onConfirm={onDeleteOffer}
       />
     </div>
-  );
-}
-
-function KpiCard({
-  icon,
-  label,
-  value,
-  className,
-}: {
-  icon: ReactNode;
-  label: string;
-  value: number;
-  className?: string;
-}) {
-  return (
-    <Card className="flex-row items-center gap-3 border-slate-200 p-4 shadow-sm">
-      <div
-        className={cn(
-          "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
-          className,
-        )}
-      >
-        {icon}
-      </div>
-      <div className="min-w-0">
-        <p className="text-2xl leading-none font-bold text-slate-900">
-          {value}
-        </p>
-        <p className="mt-1 truncate text-xs text-slate-500">{label}</p>
-      </div>
-    </Card>
   );
 }

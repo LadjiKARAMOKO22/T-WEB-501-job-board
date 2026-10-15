@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import authApi from "../api/authApi";
+import { queryClient } from "../lib/queryClient";
 import type {
   User,
   LoginCredentials,
@@ -33,6 +34,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem("user");
     setToken(null);
     setUser(null);
+    // Évite d'afficher les données du compte précédent au prochain login
+    queryClient.clear();
   };
 
   // Vérifier la session au démarrage si un token existe

@@ -117,15 +117,15 @@ export interface ApplicationPayload {
   message?: string;
 }
 
-/** Statut d'une candidature */
-export type ApplicationStatus = "pending" | "accepted" | "rejected";
+/** Statut d'une candidature tel que stocké en base */
+export type OfferApplicationStatus = "PENDING" | "ACCEPTED" | "REJECTED";
 
 /** Candidature renvoyée par GET /api/applications/me */
 export interface Application {
   id: number;
   offer_id: number;
   message: string | null;
-  status: ApplicationStatus;
+  status: OfferApplicationStatus;
   created_at: string;
   title: string;
   city: string;
@@ -165,7 +165,7 @@ export interface AdminOfferApplication {
   email: string;
   phone?: string | null;
   message?: string | null;
-  status: "PENDING" | "ACCEPTED" | "REJECTED";
+  status: OfferApplicationStatus;
   created_at: string;
 }
 
@@ -199,6 +199,95 @@ export interface AdminOfferUpdatePayload {
   salary_max?: number | null;
   working_time?: string;
   isAvailable?: boolean;
+}
+
+// ── Espace recruteur ─────────────────────────────
+
+/** Offre renvoyée par GET /api/offers/mine (avec compteurs de candidatures) */
+export interface RecruiterOffer {
+  id: number;
+  title: string;
+  description: string | null;
+  image: string | null;
+  level: string[] | null;
+  city: string | null;
+  zipcode: string | null;
+  sector: string | null;
+  salary_min: number | null;
+  salary_max: number | null;
+  salary: string;
+  isAvailable: boolean;
+  contract_type: ContractType;
+  working_time: string | null;
+  structure_id: number;
+  owner_id: number;
+  created_at: string;
+  company_name: string;
+  logo: string | null;
+  applications_count: number;
+  pending_count: number;
+}
+
+/** Entreprise du recruteur (GET /api/offers/mine/company) */
+export interface RecruiterCompany {
+  id: number;
+  name: string;
+  city: string | null;
+  sector: string | null;
+  logo: string | null;
+}
+
+/** Corps envoyé pour créer (POST) ou modifier (PATCH) une offre */
+export interface OfferFormPayload {
+  title: string;
+  description: string;
+  contract_type: ContractType;
+  city: string;
+  zipcode: string;
+  sector: string;
+  working_time: string;
+  salary_min: number | null;
+  salary_max: number | null;
+  level: string[];
+  isAvailable: boolean;
+  /** Uniquement à la création, si le recruteur n'a pas encore d'entreprise */
+  company_name?: string;
+}
+
+/** Candidature reçue sur une offre (GET /api/applications/offer/:offerId) */
+export interface OfferApplication {
+  id: number;
+  user_id: number | null;
+  offer_id: number;
+  firstname: string;
+  lastname: string;
+  email: string;
+  phone: string | null;
+  message: string | null;
+  status: OfferApplicationStatus;
+  created_at: string;
+}
+
+// ── Notifications ─────────────────────────────────
+
+export type NotificationType = "APPLICATION_ACCEPTED" | "APPLICATION_REJECTED";
+
+/** Notification in-app (nommée ainsi pour ne pas masquer l'API Notification du DOM) */
+export interface AppNotification {
+  id: number;
+  type: NotificationType;
+  is_read: boolean;
+  created_at: string;
+  application_id: number;
+  offer_id: number;
+  offer_title: string;
+  company_name: string;
+}
+
+/** Réponse de GET /api/notifications */
+export interface NotificationsResponse {
+  notifications: AppNotification[];
+  unread_count: number;
 }
 
 // ── CV / Resume ───────────────────────────────────

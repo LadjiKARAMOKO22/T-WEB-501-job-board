@@ -1,5 +1,6 @@
 const db = require("../config/db");
 const { findOffer, canManage } = require("./offerController");
+const notificationService = require("../services/notificationService");
 
 const STATUSES = ["PENDING", "ACCEPTED", "REJECTED"];
 
@@ -115,18 +116,34 @@ async function updateApplicationStatus(req, res) {
     }
 
     const [rows] = await db.query(
-      `SELECT a.id, o.owner_id FROM application a JOIN offer o ON o.id = a.offer_id WHERE a.id = ?`,
+      `SELECT a.id, a.user_id, a.email, a.status, o.owner_id
+       FROM application a JOIN offer o ON o.id = a.offer_id WHERE a.id = ?`,
       [req.params.id]
     );
-    if (rows.length === 0) {
+    const application = rows[0];
+    if (!application) {
       return res.status(404).json({ message: "Candidature non trouvée." });
     }
-    if (!canManage(req.user, rows[0])) {
+    if (!canManage(req.user, application)) {
       return res.status(403).json({ message: "Accès refusé." });
     }
 
-    await db.query("UPDATE application SET status = ? WHERE id = ?", [status, req.params.id]);
-    return res.status(200).json({ message: "Statut mis à jour.", id: Number(req.params.id), status });
+    // Statut inchangé : rien à mettre à jour ni à notifier
+    if (application.status === status) {
+      return res.status(200).json({ message: "Statut inchangé.", id: application.id, status, notified: false });
+    }
+
+    await db.query("UPDATE application SET status = ? WHERE id = ?", [status, application.id]);
+
+    // La décision est enregistrée même si la notification échoue
+    let notified = false;
+    try {
+      notified = await notificationService.notifyApplicationStatusChange(application, status);
+    } catch (notifyError) {
+      console.error("Erreur notification candidature :", notifyError);
+    }
+
+    return res.status(200).json({ message: "Statut mis à jour.", id: application.id, status, notified });
   } catch (error) {
     console.error("Erreur updateApplicationStatus :", error);
     return res.status(500).json({ message: "Erreur serveur." });

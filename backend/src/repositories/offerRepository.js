@@ -39,9 +39,23 @@ async function findOfferById(id) {
   return rows[0] || null;
 }
 
+// Offres d'un recruteur avec le nombre de candidatures (total et en attente)
 async function findOffersByOwnerId(ownerId) {
   const [rows] = await db.query(
-    `${OFFER_SELECT} WHERE o.owner_id = ? ORDER BY o.create_at DESC`,
+    `SELECT stats.*, s.name AS company_name, s.profile_picture AS logo
+     FROM (
+       SELECT o.id, o.title, o.description, o.image, o.level, o.city, o.zipcode, o.sector,
+              o.salary_min, o.salary_max, o.isAvailable, o.contract_type, o.working_time,
+              o.structure_id, o.owner_id, o.create_at AS created_at,
+              COUNT(a.id) AS applications_count,
+              COALESCE(SUM(a.status = 'PENDING'), 0) AS pending_count
+       FROM offer o
+       LEFT JOIN application a ON a.offer_id = o.id
+       WHERE o.owner_id = ?
+       GROUP BY o.id
+     ) stats
+     JOIN structure s ON s.id = stats.structure_id
+     ORDER BY stats.created_at DESC`,
     [ownerId]
   );
   return rows;
@@ -71,14 +85,15 @@ async function createOffer(data) {
     sector,
     salary_min,
     salary_max,
+    isAvailable,
     contract_type,
     working_time,
   } = data;
 
   const [result] = await db.query(
     `INSERT INTO offer (structure_id, owner_id, title, description, image, level, city, zipcode, sector,
-                        salary_min, salary_max, contract_type, working_time)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                        salary_min, salary_max, isAvailable, contract_type, working_time)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       structure_id,
       owner_id,
@@ -91,6 +106,7 @@ async function createOffer(data) {
       sector || null,
       salary_min || null,
       salary_max || null,
+      isAvailable === undefined ? true : Boolean(isAvailable),
       contract_type,
       working_time || null,
     ]
