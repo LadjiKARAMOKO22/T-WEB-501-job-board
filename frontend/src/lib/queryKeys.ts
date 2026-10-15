@@ -46,6 +46,10 @@ export const queryKeys = {
     mine: () => [...queryKeys.applications.all, "mine"] as const,
   },
 
+  notifications: {
+    all: ["notifications"] as const,
+  },
+
   recruiter: {
     all: ["recruiter"] as const,
     offers: () => [...queryKeys.recruiter.all, "offers"] as const,

@@ -2,6 +2,8 @@ import { Button } from "@/components/ui/button";
 import { Briefcase, LayoutDashboard, LogOut, ShieldCheck } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { canApplyToOffers } from "../lib/roles";
+import { NotificationBell } from "./notifications/NotificationBell";
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -69,6 +71,7 @@ export default function Navbar() {
       <div className="ml-auto flex items-center gap-4">
         {isAuthenticated ? (
           <>
+            {canApplyToOffers(user?.role) && <NotificationBell />}
             <Link
               to="/profile"
               className="text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors"

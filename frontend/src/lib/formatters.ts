@@ -54,6 +54,30 @@ export const formatLongDate = formatWith(longDate);
 /** « 4 octobre 2026 à 10:30 » */
 export const formatLongDateTime = formatWith(longDateTime);
 
+const relativeTime = new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto" });
+
+const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
+  ["year", 60 * 60 * 24 * 365],
+  ["month", 60 * 60 * 24 * 30],
+  ["week", 60 * 60 * 24 * 7],
+  ["day", 60 * 60 * 24],
+  ["hour", 60 * 60],
+  ["minute", 60],
+];
+
+/** « à l'instant », « il y a 5 minutes », « hier »… */
+export const formatRelativeTime = (value: DateInput) => {
+  if (!value) return "";
+  const date = value instanceof Date ? value : new Date(value);
+  const seconds = (date.getTime() - Date.now()) / 1000;
+  for (const [unit, unitSeconds] of RELATIVE_UNITS) {
+    if (Math.abs(seconds) >= unitSeconds) {
+      return relativeTime.format(Math.round(seconds / unitSeconds), unit);
+    }
+  }
+  return "à l'instant";
+};
+
 /** « 1 400 € » */
 export const formatEuro = (amount: number) =>
   `${amount.toLocaleString(LOCALE)} €`;

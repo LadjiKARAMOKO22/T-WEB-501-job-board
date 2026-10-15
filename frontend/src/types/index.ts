@@ -117,9 +117,6 @@ export interface ApplicationPayload {
   message?: string;
 }
 
-/** Statut d'une candidature */
-export type ApplicationStatus = "pending" | "accepted" | "rejected";
-
 /** Statut d'une candidature tel que stocké en base */
 export type OfferApplicationStatus = "PENDING" | "ACCEPTED" | "REJECTED";
 
@@ -128,7 +125,7 @@ export interface Application {
   id: number;
   offer_id: number;
   message: string | null;
-  status: ApplicationStatus;
+  status: OfferApplicationStatus;
   created_at: string;
   title: string;
   city: string;
@@ -269,6 +266,28 @@ export interface OfferApplication {
   message: string | null;
   status: OfferApplicationStatus;
   created_at: string;
+}
+
+// ── Notifications ─────────────────────────────────
+
+export type NotificationType = "APPLICATION_ACCEPTED" | "APPLICATION_REJECTED";
+
+/** Notification in-app (nommée ainsi pour ne pas masquer l'API Notification du DOM) */
+export interface AppNotification {
+  id: number;
+  type: NotificationType;
+  is_read: boolean;
+  created_at: string;
+  application_id: number;
+  offer_id: number;
+  offer_title: string;
+  company_name: string;
+}
+
+/** Réponse de GET /api/notifications */
+export interface NotificationsResponse {
+  notifications: AppNotification[];
+  unread_count: number;
 }
 
 // ── CV / Resume ───────────────────────────────────

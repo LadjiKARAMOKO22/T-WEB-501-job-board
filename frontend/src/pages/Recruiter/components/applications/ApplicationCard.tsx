@@ -7,7 +7,16 @@ import {
   getInitials,
 } from "@/lib/formatters";
 import { cn } from "cn";
-import { Check, Mail, Phone, RotateCcw, UserCheck, X } from "lucide-react";
+import {
+  BellRing,
+  Check,
+  Mail,
+  MailWarning,
+  Phone,
+  RotateCcw,
+  UserCheck,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import type {
   OfferApplication,
@@ -111,9 +120,26 @@ export function ApplicationCard({
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <p className="text-xs text-slate-400">
-              Reçue le {formatDateTime(application.created_at)}
-            </p>
+            <div className="space-y-0.5 text-xs">
+              <p className="text-slate-400">
+                Reçue le {formatDateTime(application.created_at)}
+              </p>
+              {application.status !== "PENDING" &&
+                (application.user_id ? (
+                  <p className="flex items-center gap-1 text-emerald-600">
+                    <BellRing className="h-3.5 w-3.5" />
+                    Candidat notifié sur JobBoard
+                  </p>
+                ) : (
+                  <a
+                    href={mailto}
+                    className="flex items-center gap-1 text-amber-600 hover:underline"
+                  >
+                    <MailWarning className="h-3.5 w-3.5" />
+                    Sans compte : prévenez-le par email
+                  </a>
+                ))}
+            </div>
             <StatusActions
               status={application.status}
               onChangeStatus={onChangeStatus}

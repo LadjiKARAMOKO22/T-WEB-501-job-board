@@ -24,13 +24,13 @@ import { PasswordRequirements } from "../../components/PasswordRequirements";
 import { ResumeSection } from "./components/ResumeSection";
 import { ProfileApplicationsTab } from "./components/ProfileApplicationsTab";
 import { DeleteAccountModal } from "../../components/DeleteAccountModal";
+import { canApplyToOffers } from "../../lib/roles";
 
 export default function ProfilePage() {
   const { user, updateUser, logout } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  // Un recruteur ne postule pas : pas d'onglet « Mes candidatures »
-  const showApplications = user?.role !== "RECRUITER";
+  const showApplications = canApplyToOffers(user?.role);
   const requestedTab = searchParams.get("tab");
   const activeTab =
     requestedTab === "applications" && showApplications
