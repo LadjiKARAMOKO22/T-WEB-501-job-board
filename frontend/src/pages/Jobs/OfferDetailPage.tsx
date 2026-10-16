@@ -4,7 +4,9 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { Briefcase, Loader2 } from "lucide-react";
 import { getOfferById } from "../../api/offers";
 import ApplyForm from "../../components/ApplyForm";
+import ApplicationStatusBadge from "../../components/ApplicationStatusBadge";
 import OfferBanner from "../../components/OfferBanner";
+import { useMyApplicationForOffer } from "../../hooks";
 import type { Offer } from "../../types";
 
 // Page de détail d'une offre : /offers/:id
@@ -15,6 +17,8 @@ export default function OfferDetailPage() {
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState(false); // "Voir plus" / "Voir moins"
   const [showApply, setShowApply] = useState(false); // affiche le formulaire de candidature
+  // Déjà postulé : le bouton « Postuler » est remplacé par le statut de la candidature
+  const application = useMyApplicationForOffer(Number(id));
 
   // Charge l'offre quand la page s'ouvre (ou quand l'id change)
   useEffect(() => {
@@ -62,7 +66,7 @@ export default function OfferDetailPage() {
   // 3. Offre affichée
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-6">
-      {/* Bandeau : photo de l'offre, logo de l'entreprise, retour / partager / favori */}
+      {/* Bandeau : photo de l'offre, logo de l'entreprise, bouton retour */}
       <OfferBanner
         image={offer.image}
         logo={offer.logo}
@@ -82,12 +86,16 @@ export default function OfferDetailPage() {
               {offer.city} · {formatContractType(offer.contractType)}
             </p>
           </div>
-          <button
-            onClick={() => setShowApply(!showApply)}
-            className="rounded-full bg-brand px-8 py-2 font-semibold text-white hover:bg-brand-dark"
-          >
-            Postuler
-          </button>
+          {application ? (
+            <ApplicationStatusBadge status={application.status} />
+          ) : (
+            <button
+              onClick={() => setShowApply(!showApply)}
+              className="rounded-full bg-brand px-8 py-2 font-semibold text-white hover:bg-brand-dark"
+            >
+              Postuler
+            </button>
+          )}
         </div>
 
         {/* Formulaire de candidature (réutilise ApplyForm) */}

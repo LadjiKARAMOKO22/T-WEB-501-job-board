@@ -1,4 +1,4 @@
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getOffers, getOfferById, applyToOffer } from "../api/offers";
 import { queryKeys } from "../lib/queryKeys";
 import type { OfferFilters, ApplicationPayload } from "../types";
@@ -29,7 +29,15 @@ export function useOffer(id: string | number | undefined) {
  * Hook de mutation pour soumettre une candidature.
  */
 export function useApplyToOffer() {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: (payload: ApplicationPayload) => applyToOffer(payload),
+    // Met à jour le statut « déjà postulé » des offres
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.applications.mine(),
+      });
+    },
   });
 }

@@ -11,8 +11,9 @@ import {
   Heart,
   Loader2,
 } from "lucide-react";
-import { useOffer } from "../hooks";
+import { useMyApplicationForOffer, useOffer } from "../hooks";
 import ApplyForm from "./ApplyForm";
+import ApplicationStatusBadge from "./ApplicationStatusBadge";
 import CompanyLogo from "./CompanyLogo";
 import type { Offer } from "../types";
 
@@ -23,6 +24,8 @@ interface JobCardProps {
 export default function JobCard({ offer }: JobCardProps) {
   const [panel, setPanel] = useState<"details" | "apply" | null>(null);
   const [saved, setSaved] = useState(false); // cœur "favori"
+  // Déjà postulé : le bouton « Postuler » est remplacé par le statut de la candidature
+  const application = useMyApplicationForOffer(offer.id);
 
   // Récupération de l'offre détaillée via TanStack Query (déclenché seulement quand le panneau est ouvert)
   const { data: details, isLoading: loading } = useOffer(
@@ -116,12 +119,16 @@ export default function JobCard({ offer }: JobCardProps) {
                 <ChevronDown size={16} />
               )}
             </button>
-            <button
-              onClick={() => setPanel(panel === "apply" ? null : "apply")}
-              className="rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
-            >
-              Postuler
-            </button>
+            {application ? (
+              <ApplicationStatusBadge status={application.status} />
+            ) : (
+              <button
+                onClick={() => setPanel(panel === "apply" ? null : "apply")}
+                className="rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
+              >
+                Postuler
+              </button>
+            )}
           </div>
         </div>
       </div>
