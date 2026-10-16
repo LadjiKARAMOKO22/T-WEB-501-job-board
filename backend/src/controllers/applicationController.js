@@ -5,10 +5,22 @@ const resumeRepository = require("../repositories/resumeRepository");
 
 const STATUSES = ["PENDING", "ACCEPTED", "REJECTED"];
 
+// Message renvoyé (409) quand le candidat a déjà postulé, selon le statut de sa candidature
+const ALREADY_APPLIED_MESSAGES = {
+  PENDING: "Vous avez déjà postulé à cette offre : votre candidature est en cours d'examen.",
+  ACCEPTED: "Votre candidature à cette offre a déjà été acceptée.",
+  REJECTED: "Votre candidature à cette offre a été refusée : vous ne pouvez pas postuler à nouveau.",
+};
+
 // Postuler à une offre — visiteur (coordonnées saisies) ou utilisateur connecté
 async function createApplication(req, res) {
   try {
     const { offer_id, firstName, lastName, email, phone, message, resume_id } = req.body;
+
+    // Seuls les candidats (ou visiteurs) postulent : recruteurs et admins non
+    if (req.user && req.user.role !== "STUDENT") {
+      return res.status(403).json({ message: "Seuls les candidats peuvent postuler à une offre." });
+    }
 
     if (!offer_id) {
       return res.status(400).json({ message: "L'offre est obligatoire." });
@@ -53,13 +65,13 @@ async function createApplication(req, res) {
       resumeId = resume.id;
     }
 
-    // Une seule candidature par email et par offre
+    // Une seule candidature par offre : même email, ou même compte (même si l'email saisi diffère)
     const [existing] = await db.query(
-      "SELECT id FROM application WHERE offer_id = ? AND email = ?",
-      [offer_id, applicant.email]
+      "SELECT id, status FROM application WHERE offer_id = ? AND (email = ? OR user_id = ?) LIMIT 1",
+      [offer_id, applicant.email, req.user?.id || null]
     );
     if (existing.length > 0) {
-      return res.status(409).json({ message: "Vous avez déjà postulé à cette offre." });
+      return res.status(409).json({ message: ALREADY_APPLIED_MESSAGES[existing[0].status] });
     }
 
     const [result] = await db.query(

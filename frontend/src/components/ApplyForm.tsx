@@ -2,6 +2,7 @@ import { useState, ChangeEvent, SubmitEvent } from "react";
 import { Send, Loader2, CircleCheck, FileText, Paperclip } from "lucide-react";
 import { useApplyToOffer } from "../hooks";
 import { useAuth } from "../context/AuthContext";
+import { getApiErrorMessage } from "../lib/utils";
 import ResumePickerDialog from "../pages/Profile/components/ResumePickerDialog";
 import type { Resume, User } from "../types";
 
@@ -25,6 +26,7 @@ export default function ApplyForm({ offerId, onCancel }: ApplyFormProps) {
   const { user } = useAuth();
   const [form, setForm] = useState(() => initialForm(user));
   const [status, setStatus] = useState<Status>("idle");
+  const [errorMessage, setErrorMessage] = useState("");
   const applyMutation = useApplyToOffer();
 
   // Seuls les candidats connectés (STUDENT) peuvent joindre un de leurs CVs
@@ -47,7 +49,14 @@ export default function ApplyForm({ offerId, onCancel }: ApplyFormProps) {
       setStatus("success");
       setForm(initialForm(user));
       setResume(null);
-    } catch {
+    } catch (err) {
+      // Ex : 409 si l'utilisateur a déjà postulé (candidature en cours, acceptée ou refusée)
+      setErrorMessage(
+        getApiErrorMessage(
+          err,
+          "Impossible d'envoyer la candidature (le backend est-il lancé ?).",
+        ),
+      );
       setStatus("error");
     }
   };
@@ -137,9 +146,7 @@ export default function ApplyForm({ offerId, onCancel }: ApplyFormProps) {
       )}
 
       {status === "error" && (
-        <p className="text-sm text-red-600 md:col-span-2">
-          Impossible d'envoyer la candidature (le backend est-il lancé ?).
-        </p>
+        <p className="text-sm text-red-600 md:col-span-2">{errorMessage}</p>
       )}
 
       <div className="flex gap-3 md:col-span-2">

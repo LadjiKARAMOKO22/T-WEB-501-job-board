@@ -7,6 +7,7 @@ import {
 } from "react";
 import authApi from "../api/authApi";
 import { queryClient } from "../lib/queryClient";
+import { queryKeys } from "../lib/queryKeys";
 import type {
   User,
   LoginCredentials,
@@ -48,7 +49,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       try {
-        const data = await authApi.getMe();
+        // fetchQuery mutualise les appels simultanés : en dev, StrictMode lance
+        // cet effet deux fois mais une seule requête /auth/me part
+        const data = await queryClient.fetchQuery({
+          queryKey: queryKeys.auth.me,
+          queryFn: authApi.getMe,
+        });
         setUser(data.user);
         localStorage.setItem("user", JSON.stringify(data.user));
       } catch (error: unknown) {

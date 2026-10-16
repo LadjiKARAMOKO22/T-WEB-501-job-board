@@ -1,4 +1,5 @@
 import type { UserRole } from "../types";
 
-/** Les recruteurs publient des offres mais ne postulent pas. */
-export const canApplyToOffers = (role?: UserRole) => role !== "RECRUITER";
+/** Seuls les candidats (ou visiteurs non connectés) postulent : recruteurs et admins non. */
+export const canApplyToOffers = (role?: UserRole) =>
+  !role || role === "STUDENT";

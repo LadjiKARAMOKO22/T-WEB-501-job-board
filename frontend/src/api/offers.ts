@@ -1,5 +1,6 @@
 import api from "./axiosClient";
 import { mockOffers } from "../data/mockOffers";
+import { getMediaUrl } from "../lib/media";
 import type {
   OfferRow,
   Offer,
@@ -15,8 +16,8 @@ export function normalizeOffer(row: OfferRow): Offer {
     title: row.title,
     company:
       row.company_name ?? row.structure_name ?? row.company ?? "Entreprise",
-    image: row.image ?? null,
-    logo: row.logo ?? null,
+    image: getMediaUrl(row.image),
+    logo: getMediaUrl(row.logo),
     city: row.city,
     contractType: row.contract_type ?? row.contractType ?? "CDI", // CDI | CDD | ALT | STAGE
     salary: row.salary ?? "",
@@ -45,12 +46,13 @@ export async function getOffers(
 // GET /api/offers/:id -> détail ("En savoir plus")
 export async function getOfferById(
   id: string | number,
-): Promise<Offer | undefined> {
+): Promise<Offer | null> {
+  // null (et non undefined) : TanStack Query refuse une donnée undefined
   try {
     const { data } = await api.get(`/offers/${id}`);
     return normalizeOffer(data);
   } catch {
-    return mockOffers.find((o) => o.id === Number(id)) as Offer | undefined;
+    return (mockOffers.find((o) => o.id === Number(id)) as Offer) ?? null;
   }
 }
 

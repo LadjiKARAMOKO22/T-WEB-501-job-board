@@ -8,6 +8,8 @@ import type {
 export interface OfferFormState {
   title: string;
   description: string;
+  /** Chemin de l'image de bandeau ("" si aucune) */
+  image: string;
   contract_type: ContractType;
   city: string;
   zipcode: string;
@@ -48,6 +50,7 @@ Ce que nous offrons
 export const emptyOfferForm = (): OfferFormState => ({
   title: "",
   description: "",
+  image: "",
   contract_type: "CDI",
   city: "",
   zipcode: "",
@@ -75,6 +78,7 @@ const parseLevel = (level: RecruiterOffer["level"] | string): string[] => {
 export const toOfferForm = (offer: RecruiterOffer): OfferFormState => ({
   title: offer.title,
   description: offer.description ?? "",
+  image: offer.image ?? "",
   contract_type: offer.contract_type,
   city: offer.city ?? "",
   zipcode: offer.zipcode ?? "",
@@ -96,6 +100,7 @@ export const toOfferPayload = (
 ): OfferFormPayload => ({
   title: form.title.trim(),
   description: form.description.trim(),
+  image: form.image || null,
   contract_type: form.contract_type,
   city: form.city.trim(),
   zipcode: form.zipcode.trim(),
