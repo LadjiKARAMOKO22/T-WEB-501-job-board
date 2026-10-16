@@ -39,6 +39,8 @@ async function registerUser(userData) {
       lastname,
       email: email.toLowerCase().trim(),
       role: userRole,
+      phone: phone || null,
+      address: address || null,
     }
   };
 }
@@ -87,6 +89,8 @@ async function loginUser(email, password) {
       lastname: user.lastname,
       email: user.email,
       role: user.role,
+      phone: user.phone,
+      address: user.address,
       profile_picture: user.profile_picture,
     }
   };

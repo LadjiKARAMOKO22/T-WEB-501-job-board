@@ -7,9 +7,9 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
-import { AlertCircle, ArrowLeft, Home, Save, ShieldCheck } from "lucide-react";
+import { AlertCircle, ArrowLeft, Home, Save } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useAdminUser, useUpdateAdminUser } from "../../hooks";
 
 import { AdminUserPhotoCard } from "./components/AdminUserPhotoCard";
@@ -20,7 +20,7 @@ export default function AdminUserPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const { data: initialUser, isLoading, error: queryError } = useAdminUser(id);
+  const { data: initialUser, isLoading } = useAdminUser(id);
   const updateMutation = useUpdateAdminUser();
 
   const [userData, setUserData] = useState<any>(null);
