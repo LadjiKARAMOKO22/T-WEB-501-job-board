@@ -17,6 +17,11 @@ async function createApplication(req, res) {
   try {
     const { offer_id, firstName, lastName, email, phone, message, resume_id } = req.body;
 
+    // Seuls les candidats (ou visiteurs) postulent : recruteurs et admins non
+    if (req.user && req.user.role !== "STUDENT") {
+      return res.status(403).json({ message: "Seuls les candidats peuvent postuler à une offre." });
+    }
+
     if (!offer_id) {
       return res.status(400).json({ message: "L'offre est obligatoire." });
     }

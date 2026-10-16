@@ -46,12 +46,13 @@ export async function getOffers(
 // GET /api/offers/:id -> détail ("En savoir plus")
 export async function getOfferById(
   id: string | number,
-): Promise<Offer | undefined> {
+): Promise<Offer | null> {
+  // null (et non undefined) : TanStack Query refuse une donnée undefined
   try {
     const { data } = await api.get(`/offers/${id}`);
     return normalizeOffer(data);
   } catch {
-    return mockOffers.find((o) => o.id === Number(id)) as Offer | undefined;
+    return (mockOffers.find((o) => o.id === Number(id)) as Offer) ?? null;
   }
 }
 

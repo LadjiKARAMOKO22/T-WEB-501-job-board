@@ -11,6 +11,10 @@ import type { OfferFilters } from "../types";
  * - queryClient.invalidateQueries({ queryKey: queryKeys.admin.students() }) -> uniquement les étudiants
  */
 export const queryKeys = {
+  auth: {
+    me: ["auth", "me"] as const,
+  },
+
   offers: {
     all: ["offers"] as const,
     lists: () => [...queryKeys.offers.all, "list"] as const,

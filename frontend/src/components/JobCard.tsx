@@ -8,10 +8,11 @@ import {
   Building2,
   ChevronDown,
   ChevronUp,
-  Heart,
   Loader2,
 } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 import { useMyApplicationForOffer, useOffer } from "../hooks";
+import { canApplyToOffers } from "../lib/roles";
 import ApplyForm from "./ApplyForm";
 import ApplicationStatusBadge from "./ApplicationStatusBadge";
 import CompanyLogo from "./CompanyLogo";
@@ -23,7 +24,9 @@ interface JobCardProps {
 
 export default function JobCard({ offer }: JobCardProps) {
   const [panel, setPanel] = useState<"details" | "apply" | null>(null);
-  const [saved, setSaved] = useState(false); // cœur "favori"
+  // Recruteurs et admins ne voient pas le bouton « Postuler »
+  const { user } = useAuth();
+  const canApply = canApplyToOffers(user?.role);
   // Déjà postulé : le bouton « Postuler » est remplacé par le statut de la candidature
   const application = useMyApplicationForOffer(offer.id);
 
@@ -57,29 +60,15 @@ export default function JobCard({ offer }: JobCardProps) {
 
         <div className="min-w-0 flex-1">
           {/* Titre + entreprise + favori */}
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h3 className="text-lg font-bold text-slate-900">
-                <Link to={`/offers/${offer.id}`} className="hover:text-brand">
-                  {offer.title}
-                </Link>
-              </h3>
-              <p className="flex items-center gap-1 text-sm text-slate-500">
-                <Building2 size={14} /> {offer.company}
-              </p>
-            </div>
-            <button
-              onClick={() => setSaved(!saved)}
-              aria-label="Sauvegarder"
-              className="rounded-full p-2 hover:bg-slate-100"
-            >
-              <Heart
-                size={20}
-                className={
-                  saved ? "fill-red-500 text-red-500" : "text-slate-400"
-                }
-              />
-            </button>
+          <div>
+            <h3 className="text-lg font-bold text-slate-900">
+              <Link to={`/offers/${offer.id}`} className="hover:text-brand">
+                {offer.title}
+              </Link>
+            </h3>
+            <p className="flex items-center gap-1 text-sm text-slate-500">
+              <Building2 size={14} /> {offer.company}
+            </p>
           </div>
 
           {/* Badges : contrat, ville, salaire */}
@@ -119,9 +108,10 @@ export default function JobCard({ offer }: JobCardProps) {
                 <ChevronDown size={16} />
               )}
             </button>
-            {application ? (
+            {canApply && application && (
               <ApplicationStatusBadge status={application.status} />
-            ) : (
+            )}
+            {canApply && !application && (
               <button
                 onClick={() => setPanel(panel === "apply" ? null : "apply")}
                 className="rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
@@ -165,7 +155,7 @@ export default function JobCard({ offer }: JobCardProps) {
       )}
 
       {/*  bouton Zone "Postuler" */}
-      {panel === "apply" && (
+      {canApply && panel === "apply" && (
         <div className="mt-5 border-t border-slate-100 pt-5">
           <h4 className="mb-3 font-bold text-slate-900">
             Postuler à « {offer.title} »

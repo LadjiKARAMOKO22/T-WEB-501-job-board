@@ -8,9 +8,16 @@ import type { OfferFilters, ApplicationPayload } from "../types";
  * Met en cache les résultats par jeu de filtres ({ q, city, contract }).
  */
 export function useOffers(filters: OfferFilters = {}) {
+  // On garde seulement les filtres remplis : pas de requête en double
+  // ni de paramètres vides dans l'URL (?q=&city=&contract=)
+  const params: OfferFilters = {};
+  if (filters.q) params.q = filters.q;
+  if (filters.city) params.city = filters.city;
+  if (filters.contract) params.contract = filters.contract;
+
   return useQuery({
-    queryKey: queryKeys.offers.list(filters),
-    queryFn: () => getOffers(filters),
+    queryKey: queryKeys.offers.list(params),
+    queryFn: () => getOffers(params),
   });
 }
 

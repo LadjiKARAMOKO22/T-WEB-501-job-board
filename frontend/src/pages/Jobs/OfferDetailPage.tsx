@@ -1,38 +1,27 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { formatContractType } from "../../lib/formatters";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Briefcase, Loader2 } from "lucide-react";
-import { getOfferById } from "../../api/offers";
 import ApplyForm from "../../components/ApplyForm";
 import ApplicationStatusBadge from "../../components/ApplicationStatusBadge";
 import OfferBanner from "../../components/OfferBanner";
-import { useMyApplicationForOffer } from "../../hooks";
-import type { Offer } from "../../types";
+import { useAuth } from "../../context/AuthContext";
+import { useMyApplicationForOffer, useOffer } from "../../hooks";
+import { canApplyToOffers } from "../../lib/roles";
 
 // Page de détail d'une offre : /offers/:id
 export default function OfferDetailPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>(); // l'id lu dans l'URL (toujours une string)
-  const [offer, setOffer] = useState<Offer | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Partage le cache avec JobCard (« En savoir plus ») : pas de nouvel appel si déjà chargée
+  const { data: offer, isLoading: loading } = useOffer(id);
   const [expanded, setExpanded] = useState(false); // "Voir plus" / "Voir moins"
   const [showApply, setShowApply] = useState(false); // affiche le formulaire de candidature
   // Déjà postulé : le bouton « Postuler » est remplacé par le statut de la candidature
   const application = useMyApplicationForOffer(Number(id));
-
-  // Charge l'offre quand la page s'ouvre (ou quand l'id change)
-  useEffect(() => {
-    if (!id) return;
-    let ignore = false; // évite de mettre à jour si on a quitté la page entre-temps
-    getOfferById(id).then((result) => {
-      if (ignore) return;
-      setOffer(result ?? null);
-      setLoading(false);
-    });
-    return () => {
-      ignore = true;
-    };
-  }, [id]);
+  // Recruteurs et admins ne voient pas le bouton « Postuler »
+  const { user } = useAuth();
+  const canApply = canApplyToOffers(user?.role);
 
   // 1. Chargement
   if (loading) {
@@ -86,9 +75,10 @@ export default function OfferDetailPage() {
               {offer.city} · {formatContractType(offer.contractType)}
             </p>
           </div>
-          {application ? (
+          {canApply && application && (
             <ApplicationStatusBadge status={application.status} />
-          ) : (
+          )}
+          {canApply && !application && (
             <button
               onClick={() => setShowApply(!showApply)}
               className="rounded-full bg-brand px-8 py-2 font-semibold text-white hover:bg-brand-dark"
@@ -99,7 +89,7 @@ export default function OfferDetailPage() {
         </div>
 
         {/* Formulaire de candidature (réutilise ApplyForm) */}
-        {showApply && (
+        {canApply && showApply && (
           <div className="mt-6 rounded-lg border border-slate-200 p-5">
             <ApplyForm
               offerId={offer.id}

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { formatContractType } from "../lib/formatters";
-import { Heart } from "lucide-react";
 import type { Offer } from "../types";
 
 // L'API renvoie "1 400 €" sans unité : annuel pour un CDI, mensuel sinon
@@ -19,14 +18,13 @@ export default function OfferPreviewCard({
   offer,
   onView,
 }: OfferPreviewCardProps) {
-  const [saved, setSaved] = useState(false);
   const [imageError, setImageError] = useState(false);
   const [logoError, setLogoError] = useState(false);
   const salary = formatSalary(offer);
 
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-md border border-slate-200 bg-white">
-      {/* Bandeau : photo + logo + favori */}
+      {/* Bandeau : photo + logo */}
       <div className="relative h-16 bg-gradient-to-r from-brand-light to-slate-200">
         {offer.image && !imageError && (
           <img
@@ -51,17 +49,6 @@ export default function OfferPreviewCard({
             </span>
           )}
         </div>
-
-        <button
-          onClick={() => setSaved(!saved)}
-          aria-label="Sauvegarder"
-          className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-white shadow-sm"
-        >
-          <Heart
-            size={14}
-            className={saved ? "fill-red-500 text-red-500" : "text-slate-700"}
-          />
-        </button>
       </div>
 
       {/* Contenu */}
