@@ -15,6 +15,7 @@ import { RecruiterOfferPreview } from "../RecruiterOfferPreview";
 import { DiscardChangesDialog } from "./DiscardChangesDialog";
 import { OfferConditionsSection } from "./OfferConditionsSection";
 import { OfferEssentialsSection } from "./OfferEssentialsSection";
+import { OfferImageSection } from "./OfferImageSection";
 import { OfferProfileSection } from "./OfferProfileSection";
 import { OfferQualityCard } from "./OfferQualityCard";
 import { OfferVisibilitySection } from "./OfferVisibilitySection";
@@ -139,6 +140,13 @@ export function RecruiterOfferEditor({
               {...sectionProps}
               onToggleLevel={editor.toggleLevel}
             />
+            <OfferImageSection
+              image={form.image}
+              isUploading={editor.isUploadingImage}
+              error={editor.imageError}
+              onUpload={editor.uploadImage}
+              onRemove={editor.removeImage}
+            />
             <OfferVisibilitySection
               isAvailable={form.isAvailable}
               isEdit={isEdit}
@@ -188,7 +196,9 @@ export function RecruiterOfferEditor({
             <Button
               type="submit"
               form={FORM_ID}
-              disabled={isSaving || (isEdit && !isDirty)}
+              disabled={
+                isSaving || editor.isUploadingImage || (isEdit && !isDirty)
+              }
               className="bg-brand text-white hover:bg-brand-dark"
             >
               {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}

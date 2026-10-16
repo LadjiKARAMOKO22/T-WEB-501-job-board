@@ -217,6 +217,16 @@ async function deleteOffer(id, user) {
   return { message: "Offre supprimée." };
 }
 
+// Image de bandeau envoyée par le recruteur : renvoie le chemin public à enregistrer dans offer.image
+function uploadOfferImage(file) {
+  if (!file) {
+    const error = new Error("Aucune image reçue.");
+    error.status = 400;
+    throw error;
+  }
+  return { image: `/uploads/${file.filename}` };
+}
+
 module.exports = {
   CONTRACT_TYPES,
   formatSalary,
@@ -230,4 +240,5 @@ module.exports = {
   createOffer,
   updateOffer,
   deleteOffer,
+  uploadOfferImage,
 };

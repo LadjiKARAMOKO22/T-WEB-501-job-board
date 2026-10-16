@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { contractTypePublicClass, formatContractType } from "../lib/formatters";
 import {
   MapPin,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 import { useOffer } from "../hooks";
 import ApplyForm from "./ApplyForm";
+import CompanyLogo from "./CompanyLogo";
 import type { Offer } from "../types";
 
 interface JobCardProps {
@@ -32,28 +34,32 @@ export default function JobCard({ offer }: JobCardProps) {
     setPanel((current) => (current === "details" ? null : "details"));
   };
 
+  // Clic sur la carte : ouvre la page détail (sauf clic sur un bouton/lien ou sélection de texte)
+  const navigate = useNavigate();
+  const openDetail = (e: MouseEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest("button, a")) return;
+    if (window.getSelection()?.toString()) return;
+    navigate(`/offers/${offer.id}`);
+  };
+
   return (
     <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-brand/40 hover:shadow-md">
-      <div className="flex gap-4">
+      <div onClick={openDetail} className="flex cursor-pointer gap-4">
         {/* Logo de l'entreprise (ou sa première lettre) */}
-        <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-brand-light text-xl font-bold text-brand">
-          {offer.logo ? (
-            <img
-              src={offer.logo}
-              alt={offer.company}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            offer.company?.[0]
-          )}
-        </div>
+        <CompanyLogo
+          logo={offer.logo}
+          company={offer.company}
+          className="h-14 w-14 text-xl"
+        />
 
         <div className="min-w-0 flex-1">
           {/* Titre + entreprise + favori */}
           <div className="flex items-start justify-between gap-3">
             <div>
               <h3 className="text-lg font-bold text-slate-900">
-                {offer.title}
+                <Link to={`/offers/${offer.id}`} className="hover:text-brand">
+                  {offer.title}
+                </Link>
               </h3>
               <p className="flex items-center gap-1 text-sm text-slate-500">
                 <Building2 size={14} /> {offer.company}

@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { formatContractType } from "../../lib/formatters";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { Briefcase, Loader2, ArrowLeft } from "lucide-react";
+import { Briefcase, Loader2 } from "lucide-react";
 import { getOfferById } from "../../api/offers";
 import ApplyForm from "../../components/ApplyForm";
+import OfferBanner from "../../components/OfferBanner";
 import type { Offer } from "../../types";
 
 // Page de détail d'une offre : /offers/:id
@@ -60,78 +61,86 @@ export default function OfferDetailPage() {
 
   // 3. Offre affichée
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-10">
-      <button
-          onClick={() => navigate(-1)}
-          className="mb-6 flex items-center gap-1 text-sm text-slate-500 hover:underline">
-          <ArrowLeft size={16} /> Retour
-      </button>
+    <main className="mx-auto w-full max-w-6xl px-4 py-6">
+      {/* Bandeau : photo de l'offre, logo de l'entreprise, retour / partager / favori */}
+      <OfferBanner
+        image={offer.image}
+        logo={offer.logo}
+        company={offer.company}
+        onBack={() => navigate(-1)}
+      />
 
-
-      {/* En-tête : titre, entreprise, ville · contrat, bouton Postuler */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl text-slate-900 md:text-4xl">{offer.title}</h1>
-          <p className="mt-3 text-slate-800 underline">{offer.company}</p>
-          <p className="mt-3 font-semibold text-slate-900">
-            {offer.city} · {formatContractType(offer.contractType)}
-          </p>
-        </div>
-        <button
-          onClick={() => setShowApply(!showApply)}
-          className="rounded-full bg-brand px-8 py-2 font-semibold text-white hover:bg-brand-dark"
-        >
-          Postuler
-        </button>
-      </div>
-
-      {/* Formulaire de candidature (réutilise ApplyForm) */}
-      {showApply && (
-        <div className="mt-6 rounded-lg border border-slate-200 p-5">
-          <ApplyForm offerId={offer.id} onCancel={() => setShowApply(false)} />
-        </div>
-      )}
-
-      {/* Badges : salaire, temps de travail */}
-      <div className="mt-8 flex flex-wrap gap-3 text-sm text-slate-800">
-        {offer.salary && (
-          <span className="rounded bg-slate-100 px-3 py-2 font-bold">
-            {offer.salary}
-          </span>
-        )}
-        {offer.workingTime && (
-          <span className="rounded bg-slate-100 px-3 py-2">
-            {offer.workingTime}
-          </span>
-        )}
-      </div>
-
-      <hr className="my-10 border-slate-200" />
-
-      {/* Détail du poste */}
-      <section>
-        <h2 className="flex items-center gap-2 text-xl font-bold text-slate-900">
-          <Briefcase size={20} /> Détail du poste
-        </h2>
-
-        {/* whitespace-pre-line garde les retours à la ligne ; max-h coupe le texte tant qu'on n'a pas cliqué "Voir plus" */}
-        <p
-          className={`mt-5 whitespace-pre-line leading-relaxed text-slate-800 ${
-            isLong && !expanded ? "max-h-64 overflow-hidden" : ""
-          }`}
-        >
-          {offer.description}
-        </p>
-
-        {isLong && (
+      <div className="mx-auto max-w-4xl pt-10">
+        {/* En-tête : titre, entreprise, ville · contrat, bouton Postuler */}
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="text-3xl text-slate-900 md:text-4xl">
+              {offer.title}
+            </h1>
+            <p className="mt-3 text-slate-800 underline">{offer.company}</p>
+            <p className="mt-3 font-semibold text-slate-900">
+              {offer.city} · {formatContractType(offer.contractType)}
+            </p>
+          </div>
           <button
-            onClick={() => setExpanded(!expanded)}
-            className="mt-4 font-semibold text-slate-900 underline"
+            onClick={() => setShowApply(!showApply)}
+            className="rounded-full bg-brand px-8 py-2 font-semibold text-white hover:bg-brand-dark"
           >
-            {expanded ? "Voir moins" : "Voir plus"}
+            Postuler
           </button>
+        </div>
+
+        {/* Formulaire de candidature (réutilise ApplyForm) */}
+        {showApply && (
+          <div className="mt-6 rounded-lg border border-slate-200 p-5">
+            <ApplyForm
+              offerId={offer.id}
+              onCancel={() => setShowApply(false)}
+            />
+          </div>
         )}
-      </section>
+
+        {/* Badges : salaire, temps de travail */}
+        <div className="mt-8 flex flex-wrap gap-3 text-sm text-slate-800">
+          {offer.salary && (
+            <span className="rounded bg-slate-100 px-3 py-2 font-bold">
+              {offer.salary}
+            </span>
+          )}
+          {offer.workingTime && (
+            <span className="rounded bg-slate-100 px-3 py-2">
+              {offer.workingTime}
+            </span>
+          )}
+        </div>
+
+        <hr className="my-10 border-slate-200" />
+
+        {/* Détail du poste */}
+        <section>
+          <h2 className="flex items-center gap-2 text-xl font-bold text-slate-900">
+            <Briefcase size={20} /> Détail du poste
+          </h2>
+
+          {/* whitespace-pre-line garde les retours à la ligne ; max-h coupe le texte tant qu'on n'a pas cliqué "Voir plus" */}
+          <p
+            className={`mt-5 whitespace-pre-line leading-relaxed text-slate-800 ${
+              isLong && !expanded ? "max-h-64 overflow-hidden" : ""
+            }`}
+          >
+            {offer.description}
+          </p>
+
+          {isLong && (
+            <button
+              onClick={() => setExpanded(!expanded)}
+              className="mt-4 font-semibold text-slate-900 underline"
+            >
+              {expanded ? "Voir moins" : "Voir plus"}
+            </button>
+          )}
+        </section>
+      </div>
     </main>
   );
 }

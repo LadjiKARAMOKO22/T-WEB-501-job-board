@@ -1,6 +1,11 @@
+import { validateImageFile } from "@/lib/media";
 import { getApiErrorMessage } from "@/lib/utils";
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import { useCreateOffer, useUpdateOffer } from "../../../../hooks";
+import {
+  useCreateOffer,
+  useUpdateOffer,
+  useUploadOfferImage,
+} from "../../../../hooks";
 import type { RecruiterCompany, RecruiterOffer } from "../../../../types";
 import {
   LEVEL_OPTIONS,
@@ -61,10 +66,13 @@ export function useOfferEditorForm({
   const [form, setForm] = useState<OfferFormState>(initial);
   const [submitted, setSubmitted] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
+  const [imageError, setImageError] = useState<string | null>(null);
 
   const createOffer = useCreateOffer();
   const updateOffer = useUpdateOffer();
+  const uploadOfferImage = useUploadOfferImage();
   const isSaving = createOffer.isPending || updateOffer.isPending;
+  const isUploadingImage = uploadOfferImage.isPending;
 
   const isEdit = mode === "edit";
   const requireCompany = !isEdit && !company;
@@ -101,11 +109,33 @@ export function useOfferEditorForm({
           ),
     );
 
+  // L'image est envoyée dès sa sélection ; seul son chemin est enregistré avec l'offre
+  const uploadImage = async (file: File) => {
+    const validationError = validateImageFile(file);
+    setImageError(validationError);
+    if (validationError) return;
+    try {
+      update("image", await uploadOfferImage.mutateAsync(file));
+    } catch (err) {
+      setImageError(getApiErrorMessage(err, "L'envoi de l'image a échoué."));
+    }
+  };
+
+  const removeImage = () => {
+    setImageError(null);
+    update("image", "");
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitted(true);
     setApiError(null);
-    if (Object.keys(errors).length > 0 || (isEdit && !isDirty)) return;
+    if (
+      Object.keys(errors).length > 0 ||
+      (isEdit && !isDirty) ||
+      isUploadingImage
+    )
+      return;
 
     const payload = toOfferPayload(form, { withCompany: requireCompany });
     try {
@@ -126,11 +156,15 @@ export function useOfferEditorForm({
     isEdit,
     isDirty,
     isSaving,
+    isUploadingImage,
+    imageError,
     requireCompany,
     companyName,
     update,
     handleChange,
     toggleLevel,
+    uploadImage,
+    removeImage,
     handleSubmit,
   };
 }

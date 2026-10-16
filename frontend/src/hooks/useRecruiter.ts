@@ -62,6 +62,16 @@ export function useUpdateOffer() {
   });
 }
 
+/**
+ * Envoi de l'image de bandeau d'une offre : renvoie le chemin à placer dans le formulaire
+ * (l'offre n'est modifiée qu'à l'enregistrement).
+ */
+export function useUploadOfferImage() {
+  return useMutation({
+    mutationFn: (file: File) => recruiterApi.uploadOfferImage(file),
+  });
+}
+
 export function useDeleteOffer() {
   const queryClient = useQueryClient();
 

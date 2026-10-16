@@ -243,6 +243,8 @@ export interface RecruiterCompany {
 export interface OfferFormPayload {
   title: string;
   description: string;
+  /** Chemin de l'image de bandeau (renvoyé par POST /api/offers/images), null pour la retirer */
+  image: string | null;
   contract_type: ContractType;
   city: string;
   zipcode: string;

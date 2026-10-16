@@ -1,5 +1,6 @@
 import api from "./axiosClient";
 import { mockOffers } from "../data/mockOffers";
+import { getMediaUrl } from "../lib/media";
 import type {
   OfferRow,
   Offer,
@@ -15,8 +16,8 @@ export function normalizeOffer(row: OfferRow): Offer {
     title: row.title,
     company:
       row.company_name ?? row.structure_name ?? row.company ?? "Entreprise",
-    image: row.image ?? null,
-    logo: row.logo ?? null,
+    image: getMediaUrl(row.image),
+    logo: getMediaUrl(row.logo),
     city: row.city,
     contractType: row.contract_type ?? row.contractType ?? "CDI", // CDI | CDD | ALT | STAGE
     salary: row.salary ?? "",

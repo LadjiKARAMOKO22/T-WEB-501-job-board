@@ -1,11 +1,9 @@
+import { SERVER_URL } from "./media";
+
 // Doit rester identique à MAX_RESUMES dans backend/src/services/resumeService.js
 export const MAX_RESUMES = 10;
 
 const MAX_RESUME_SIZE = 10 * 1024 * 1024; // 10 Mo
-
-const SERVER_URL = (
-  import.meta.env.VITE_API_URL || "http://localhost:5001/api"
-).replace(/\/api\/?$/, "");
 
 /** URL publique d'un CV à partir de son file_path ("/uploads/xxx.pdf") */
 export const getResumeUrl = (filePath: string) => `${SERVER_URL}${filePath}`;

@@ -6,6 +6,7 @@
 - Script de migration
 - Fix et amélioration de la logique
 - Style du diaporama de présentation pour la soutenance
+- Utilisation de l'ia de swagger pour créer la doc
 
 # Bilan d'utilisation
 

@@ -31,6 +31,23 @@ export const recruiterApi = {
     return response.data;
   },
 
+  /** Envoie l'image de bandeau et renvoie son chemin, à enregistrer ensuite dans `image` */
+  uploadOfferImage: async (file: File): Promise<string> => {
+    const formData = new FormData();
+    formData.append("image", file);
+
+    const response = await axiosClient.post<{ image: string }>(
+      "/offers/images",
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      },
+    );
+    return response.data.image;
+  },
+
   deleteOffer: async (id: number | string) => {
     const response = await axiosClient.delete(`/offers/${id}`);
     return response.data;

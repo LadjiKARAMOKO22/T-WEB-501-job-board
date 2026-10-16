@@ -89,6 +89,20 @@ async function deleteOffer(req, res) {
   }
 }
 
+// Upload de l'image de bandeau d'une offre (RECRUITER ou ADMIN) — le chemin renvoyé est ensuite envoyé dans `image`
+async function uploadOfferImage(req, res) {
+  try {
+    const result = offerService.uploadOfferImage(req.file);
+    return res.status(201).json(result);
+  } catch (error) {
+    if (error.status) {
+      return res.status(error.status).json({ message: error.message });
+    }
+    console.error("Erreur uploadOfferImage :", error);
+    return res.status(500).json({ message: "Erreur serveur lors de l'envoi de l'image." });
+  }
+}
+
 // Récupère une offre brute (sans jointure) pour vérifier son propriétaire (utilisé aussi par applicationController)
 async function findOffer(id) {
   return await offerService.findOffer(id);
@@ -106,6 +120,7 @@ module.exports = {
   createOffer,
   updateOffer,
   deleteOffer,
+  uploadOfferImage,
   findOffer,
   canManage,
 };
