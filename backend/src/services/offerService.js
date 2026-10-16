@@ -1,4 +1,5 @@
 const offerRepository = require("../repositories/offerRepository");
+const structureRepository = require("../repositories/structureRepository");
 
 const CONTRACT_TYPES = ["CDI", "CDD", "ALT", "STAGE"];
 
@@ -18,6 +19,22 @@ function toOfferResponse(row) {
     isAvailable: Boolean(row.isAvailable),
     salary: formatSalary(row.salary_min, row.salary_max),
   };
+}
+
+// Le salaire minimum ne peut pas dépasser le maximum (valeurs vides ignorées)
+function validateSalaryRange(min, max) {
+  const hasMin = min !== undefined && min !== null && min !== "";
+  const hasMax = max !== undefined && max !== null && max !== "";
+  if ((hasMin && Number(min) < 0) || (hasMax && Number(max) < 0)) {
+    const error = new Error("Le salaire ne peut pas être négatif.");
+    error.status = 400;
+    throw error;
+  }
+  if (hasMin && hasMax && Number(min) > Number(max)) {
+    const error = new Error("Le salaire minimum doit être inférieur ou égal au maximum.");
+    error.status = 400;
+    throw error;
+  }
 }
 
 function canManage(user, offer) {
@@ -47,10 +64,19 @@ async function getOfferById(id) {
   return toOfferResponse(offer);
 }
 
-// Offres publiées par le recruteur connecté (toutes, même indisponibles)
+// Offres publiées par le recruteur connecté (toutes, même indisponibles) + compteurs de candidatures
 async function getMyOffers(userId) {
   const rows = await offerRepository.findOffersByOwnerId(userId);
-  return rows.map(toOfferResponse);
+  return rows.map((row) => ({
+    ...toOfferResponse(row),
+    applications_count: Number(row.applications_count),
+    pending_count: Number(row.pending_count),
+  }));
+}
+
+// Entreprise du recruteur connecté (null s'il n'en a pas encore)
+async function getMyCompany(userId) {
+  return await structureRepository.findStructureByUserId(userId);
 }
 
 // Création d'une offre (RECRUITER ou ADMIN)
@@ -65,12 +91,14 @@ async function createOffer(user, data) {
     sector,
     salary_min,
     salary_max,
+    isAvailable,
     contract_type,
     working_time,
     structure_id,
+    company_name,
   } = data;
 
-  if (!title || !contract_type) {
+  if (!title?.trim() || !contract_type) {
     const error = new Error("Le titre et le type de contrat sont obligatoires.");
     error.status = 400;
     throw error;
@@ -82,11 +110,23 @@ async function createOffer(user, data) {
     throw error;
   }
 
-  // Par défaut, l'offre est rattachée à la structure du recruteur
-  const defaultStructureId = await offerRepository.getUserStructureId(user.id);
-  const structureId = structure_id || defaultStructureId;
+  validateSalaryRange(salary_min, salary_max);
+
+  // L'offre est rattachée à la structure du recruteur ; seul un ADMIN peut en cibler une autre
+  let structureId =
+    (user.role === "ADMIN" && structure_id) || (await offerRepository.getUserStructureId(user.id));
+
+  // Premier dépôt : le recruteur crée son entreprise en même temps que son offre
+  if (!structureId && company_name?.trim()) {
+    structureId = await structureRepository.createStructureForUser(user.id, {
+      name: company_name.trim(),
+      city,
+      sector,
+    });
+  }
+
   if (!structureId) {
-    const error = new Error("Aucune entreprise associée : précisez structure_id.");
+    const error = new Error("Aucune entreprise associée : renseignez le nom de votre entreprise.");
     error.status = 400;
     throw error;
   }
@@ -103,6 +143,7 @@ async function createOffer(user, data) {
     sector,
     salary_min,
     salary_max,
+    isAvailable,
     contract_type,
     working_time,
   });
@@ -144,6 +185,14 @@ async function updateOffer(id, user, data) {
     throw error;
   }
 
+  if (data.title !== undefined && !String(data.title).trim()) {
+    const error = new Error("Le titre est obligatoire.");
+    error.status = 400;
+    throw error;
+  }
+
+  validateSalaryRange(data.salary_min, data.salary_max);
+
   await offerRepository.updateOffer(id, data);
   const updatedOffer = await offerRepository.findOfferById(id);
   return toOfferResponse(updatedOffer);
@@ -168,6 +217,16 @@ async function deleteOffer(id, user) {
   return { message: "Offre supprimée." };
 }
 
+// Image de bandeau envoyée par le recruteur : renvoie le chemin public à enregistrer dans offer.image
+function uploadOfferImage(file) {
+  if (!file) {
+    const error = new Error("Aucune image reçue.");
+    error.status = 400;
+    throw error;
+  }
+  return { image: `/uploads/${file.filename}` };
+}
+
 module.exports = {
   CONTRACT_TYPES,
   formatSalary,
@@ -177,7 +236,9 @@ module.exports = {
   getOffers,
   getOfferById,
   getMyOffers,
+  getMyCompany,
   createOffer,
   updateOffer,
   deleteOffer,
+  uploadOfferImage,
 };

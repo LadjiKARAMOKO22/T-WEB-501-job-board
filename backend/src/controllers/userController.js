@@ -1,5 +1,16 @@
 const userService = require("../services/userService");
-const { validatePassword } = require("../utils/validators");
+const {
+  validatePassword,
+  sanitizeUserUpdate,
+} = require("../utils/validators");
+
+const PROFILE_UPDATABLE_FIELDS = [
+  "firstname",
+  "lastname",
+  "email",
+  "phone",
+  "address",
+];
 
 async function getProfile(req, res) {
   try {
@@ -21,19 +32,17 @@ async function updateProfile(req, res) {
       profilePicture = `/uploads/${req.file.filename}`;
     }
 
-    const updateData = {
-      ...req.body,
-    };
+    // Liste blanche : role, password, banned_until... ne sont jamais modifiables ici
+    const { data: updateData, error } = sanitizeUserUpdate(
+      req.body,
+      PROFILE_UPDATABLE_FIELDS,
+    );
+    if (error) {
+      return res.status(400).json({ message: error });
+    }
     if (profilePicture) {
         updateData.profile_picture = profilePicture;
     }
-
-    // Clean up empty strings or undefined fields from body
-    Object.keys(updateData).forEach(key => {
-        if (updateData[key] === "undefined" || updateData[key] === "") {
-            updateData[key] = null;
-        }
-    });
 
     const updatedProfile = await userService.updateUserProfile(userId, updateData);
     res.json(updatedProfile);

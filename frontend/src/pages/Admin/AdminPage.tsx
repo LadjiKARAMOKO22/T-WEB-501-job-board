@@ -1,9 +1,3 @@
-import { useAuth } from "../../context/AuthContext";
-import { Home } from "lucide-react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { adminApi } from "../../api/adminApi";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,23 +13,36 @@ import {
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
-  BreadcrumbSeparator,
   BreadcrumbPage,
+  BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { AdminUser, AdminCompany } from "../../types";
+import { Home } from "lucide-react";
+import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import {
+  useAdminOffers,
+  useAdminRecruiters,
+  useAdminStudents,
+  useDeleteAdminOffer,
+  useDeleteAdminUser,
+  useDemoteAdminUser,
+  usePromoteAdminUser,
+  useUpdateAdminOffer,
+  useUpdateAdminUser,
+} from "../../hooks";
 
-import { AdminHeader } from "./components/AdminHeader";
+import { DeleteAccountModal } from "../../components/DeleteAccountModal";
+import Navbar from "../../components/Navbar";
+import { AdminCompaniesTab } from "./components/AdminCompaniesTab";
+import { AdminOffersTab } from "./components/AdminOffersTab";
 import { AdminOverviewTab } from "./components/AdminOverviewTab";
 import { AdminUsersTab } from "./components/AdminUsersTab";
-import { AdminCompaniesTab } from "./components/AdminCompaniesTab";
 import { BanDialog } from "./components/BanDialog";
-import { DeleteAccountModal } from "../../components/DeleteAccountModal";
 
 export default function AdminPage() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get("tab") || "overview";
   const setActiveTab = (tab: string) => {
@@ -78,20 +85,18 @@ export default function AdminPage() {
     userId: null,
   });
 
-  const { data: users = [] } = useQuery<AdminUser[]>({
-    queryKey: ["admin", "students"],
-    queryFn: adminApi.getStudents,
-  });
+  // Queries TanStack Query optimisées via nos custom hooks
+  const { data: users = [] } = useAdminStudents();
+  const { data: companies = [] } = useAdminRecruiters();
+  const { data: offers = [] } = useAdminOffers();
 
-  const { data: companies = [] } = useQuery<AdminCompany[]>({
-    queryKey: ["admin", "recruiters"],
-    queryFn: adminApi.getRecruiters,
-  });
-
-  const handleLogout = () => {
-    logout();
-    navigate("/login");
-  };
+  // Mutations TanStack Query avec invalidation automatique de cache
+  const updateAdminUserMutation = useUpdateAdminUser();
+  const promoteAdminUserMutation = usePromoteAdminUser();
+  const demoteAdminUserMutation = useDemoteAdminUser();
+  const updateAdminOfferMutation = useUpdateAdminOffer();
+  const deleteAdminOfferMutation = useDeleteAdminOffer();
+  const deleteAdminUserMutation = useDeleteAdminUser();
 
   const handleConfirmAction = async () => {
     try {
@@ -113,13 +118,46 @@ export default function AdminPage() {
     });
   };
 
+  const handlePromoteUser = (id: number, name?: string) => {
+    setDialogConfig({
+      isOpen: true,
+      title: "Promouvoir en administrateur",
+      description: `Voulez-vous promouvoir ${name || "cet utilisateur"} en administrateur ?`,
+      actionLabel: "Promouvoir",
+      actionVariant: "default",
+      onConfirm: async () => {
+        await promoteAdminUserMutation.mutateAsync(id);
+      },
+    });
+  };
+
+  const handleDemoteUser = (id: number, name?: string) => {
+    setDialogConfig({
+      isOpen: true,
+      title: "Rétrograder l'administrateur",
+      description: `Voulez-vous rétrograder ${name || "cet administrateur"} en utilisateur ?`,
+      actionLabel: "Rétrograder",
+      actionVariant: "destructive",
+      onConfirm: async () => {
+        await demoteAdminUserMutation.mutateAsync(id);
+      },
+    });
+  };
+
+  const handleUpdateOffer = async (
+    id: number,
+    data: Parameters<typeof updateAdminOfferMutation.mutateAsync>[0]["data"],
+  ) => {
+    await updateAdminOfferMutation.mutateAsync({ id, data });
+  };
+
+  const handleDeleteOffer = async (id: number) => {
+    await deleteAdminOfferMutation.mutateAsync(id);
+  };
+
   const handleConfirmDeleteUser = async () => {
     if (!deleteModal.userId) return;
-    await adminApi.deleteUser(deleteModal.userId);
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["admin", "students"] }),
-      queryClient.invalidateQueries({ queryKey: ["admin", "recruiters"] }),
-    ]);
+    await deleteAdminUserMutation.mutateAsync(deleteModal.userId);
   };
 
   const handleBanUser = (
@@ -135,16 +173,13 @@ export default function AdminPage() {
         actionLabel: "Réactiver",
         actionVariant: "default",
         onConfirm: async () => {
-          await adminApi.updateUser(id, {
-            banned_until: null,
-            ban_reason: null,
+          await updateAdminUserMutation.mutateAsync({
+            id,
+            data: {
+              banned_until: null,
+              ban_reason: null,
+            },
           });
-          await Promise.all([
-            queryClient.invalidateQueries({ queryKey: ["admin", "students"] }),
-            queryClient.invalidateQueries({
-              queryKey: ["admin", "recruiters"],
-            }),
-          ]);
         },
       });
       return;
@@ -173,19 +208,18 @@ export default function AdminPage() {
       banned_until = date.toISOString().slice(0, 19).replace("T", " ");
     }
 
-    await adminApi.updateUser(banModal.userId, {
-      banned_until,
-      ban_reason: reason,
+    await updateAdminUserMutation.mutateAsync({
+      id: banModal.userId,
+      data: {
+        banned_until,
+        ban_reason: reason,
+      },
     });
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["admin", "students"] }),
-      queryClient.invalidateQueries({ queryKey: ["admin", "recruiters"] }),
-    ]);
   };
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      <AdminHeader user={user} onLogout={handleLogout} />
+      <Navbar />
 
       <main className="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full">
         <div className="mb-8">
@@ -228,6 +262,12 @@ export default function AdminPage() {
             >
               Entreprises
             </TabsTrigger>
+            <TabsTrigger
+              value="offers"
+              className="flex-none! rounded-none! border-0! border-b-2! border-transparent px-4 py-3 font-medium text-slate-500 hover:text-slate-900 data-active:border-black data-active:text-black data-active:shadow-none! data-active:bg-transparent!"
+            >
+              Offres
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-8">
@@ -241,6 +281,9 @@ export default function AdminPage() {
           <TabsContent value="users" className="space-y-4">
             <AdminUsersTab
               users={users}
+              currentUserId={user?.id}
+              onPromoteUser={handlePromoteUser}
+              onDemoteUser={handleDemoteUser}
               onBanUser={handleBanUser}
               onDeleteUser={handleDeleteUser}
             />
@@ -251,6 +294,14 @@ export default function AdminPage() {
               companies={companies}
               onBanUser={handleBanUser}
               onDeleteUser={handleDeleteUser}
+            />
+          </TabsContent>
+
+          <TabsContent value="offers" className="space-y-4">
+            <AdminOffersTab
+              offers={offers}
+              onUpdateOffer={handleUpdateOffer}
+              onDeleteOffer={handleDeleteOffer}
             />
           </TabsContent>
         </Tabs>

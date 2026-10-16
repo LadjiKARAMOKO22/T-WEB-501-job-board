@@ -1,50 +1,17 @@
-import {
-  AlertCircle,
-  CheckCircle2,
-  ExternalLink,
-  FileText,
-  FileUp,
-  Loader2,
-  Trash2,
-} from "lucide-react";
-import React, { useEffect, useRef, useState } from "react";
-import { resumeApi } from "../../../api/resumeApi";
-import {
-  Attachment,
-  AttachmentAction,
-  AttachmentActions,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentMedia,
-  AttachmentTitle,
-} from "../../../components/ui/attachment";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card";
+import { AlertCircle, CheckCircle2, ExternalLink, FileText, FileUp, Loader2, Trash2 } from "lucide-react";
+import React, { useRef, useState } from "react";
+import { useResumes, useUploadResume, useDeleteResume } from "../../../hooks";
+import { Attachment, AttachmentAction, AttachmentActions, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle,} from "../../../components/ui/attachment";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../../components/ui/card";
+import { formatDate, formatFileSize } from "@/lib/formatters";
+import { MAX_RESUMES, getResumeUrl, validateResumeFile } from "@/lib/resume";
 import type { Resume } from "../../../types";
 
-const SERVER_URL = (
-  import.meta.env.VITE_API_URL || "http://localhost:5001/api"
-).replace(/\/api\/?$/, "");
-
-function formatFileSize(bytes: number): string {
-  if (!bytes || bytes <= 0) return "0 Ko";
-  const k = 1024;
-  const sizes = ["Octets", "Ko", "Mo", "Go"];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i];
-}
-
-const MAX_RESUMES = 5;
-
 export function ResumeSection() {
-  const [resumes, setResumes] = useState<Resume[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [uploading, setUploading] = useState<boolean>(false);
+  const { data: resumes = [], isLoading: loading } = useResumes();
+  const uploadMutation = useUploadResume();
+  const deleteMutation = useDeleteResume();
+
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -52,29 +19,13 @@ export function ResumeSection() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const hasReachedLimit = resumes.length >= MAX_RESUMES;
-
-  const fetchResumes = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await resumeApi.getMyResumes();
-      setResumes(data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Impossible de charger vos CVs.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchResumes();
-  }, []);
+  const uploading = uploadMutation.isPending;
 
   const handleFileValidationAndUpload = async (file: File) => {
     setError(null);
     setSuccess(null);
 
-    // Vérification de la limite de 5 CVs
+    // Vérification de la limite de CVs
     if (resumes.length >= MAX_RESUMES) {
       setError(
         `Limite atteinte : vous ne pouvez enregistrer que ${MAX_RESUMES} CVs au maximum. Supprimez-en un pour en ajouter un nouveau.`,
@@ -82,29 +33,15 @@ export function ResumeSection() {
       return;
     }
 
-    // Vérification stricte du format PDF
-    const isPdfExt = file.name.toLowerCase().endsWith(".pdf");
-    const isPdfMime = file.type === "application/pdf" || file.type === "";
-
-    if (!isPdfExt || !isPdfMime) {
-      setError(
-        "Format de fichier non supporté. Veuillez importer un CV sous format PDF uniquement.",
-      );
-      return;
-    }
-
-    // Vérification de la taille max (10 Mo)
-    if (file.size > 10 * 1024 * 1024) {
-      setError(
-        "Le fichier est trop volumineux. La taille maximale autorisée est de 10 Mo.",
-      );
+    // Vérification du format (PDF) et de la taille (10 Mo)
+    const validationError = validateResumeFile(file);
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
     try {
-      setUploading(true);
-      const newResume = await resumeApi.uploadResume(file);
-      setResumes((prev) => [newResume, ...prev]);
+      await uploadMutation.mutateAsync(file);
       setSuccess(`Le CV "${file.name}" a été ajouté avec succès.`);
       setTimeout(() => setSuccess(null), 4000);
     } catch (err: any) {
@@ -113,7 +50,6 @@ export function ResumeSection() {
           "Une erreur est survenue lors du dépôt de votre CV.",
       );
     } finally {
-      setUploading(false);
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
@@ -169,8 +105,7 @@ export function ResumeSection() {
     try {
       setDeletingId(resume.id);
       setError(null);
-      await resumeApi.deleteResume(resume.id);
-      setResumes((prev) => prev.filter((r) => r.id !== resume.id));
+      await deleteMutation.mutateAsync(resume.id);
       setSuccess("CV supprimé avec succès.");
       setTimeout(() => setSuccess(null), 3000);
     } catch (err: any) {
@@ -335,14 +270,8 @@ export function ResumeSection() {
           ) : (
             <div className="grid grid-cols-1 gap-3">
               {resumes.map((resume) => {
-                const fileUrl = `${SERVER_URL}${resume.file_path}`;
-                const formattedDate = new Date(
-                  resume.created_at,
-                ).toLocaleDateString("fr-FR", {
-                  day: "2-digit",
-                  month: "short",
-                  year: "numeric",
-                });
+                const fileUrl = getResumeUrl(resume.file_path);
+                const formattedDate = formatDate(resume.created_at);
 
                 return (
                   <Attachment

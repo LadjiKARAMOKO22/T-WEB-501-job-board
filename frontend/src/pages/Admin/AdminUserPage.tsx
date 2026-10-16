@@ -7,39 +7,31 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
-import { AlertCircle, ArrowLeft, Home, Save, ShieldCheck } from "lucide-react";
+import { AlertCircle, ArrowLeft, Home, Save } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { adminApi } from "../../api/adminApi";
+import { useNavigate, useParams } from "react-router-dom";
+import { useAdminUser, useUpdateAdminUser } from "../../hooks";
 
 import { AdminUserPhotoCard } from "./components/AdminUserPhotoCard";
 import { AdminUserInfoCard } from "./components/AdminUserInfoCard";
+import Navbar from "../../components/Navbar";
 
 export default function AdminUserPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
+  const { data: initialUser, isLoading } = useAdminUser(id);
+  const updateMutation = useUpdateAdminUser();
+
   const [userData, setUserData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
   useEffect(() => {
-    if (id) {
-      adminApi
-        .getUser(id)
-        .then((data) => {
-          setUserData(data);
-          setLoading(false);
-        })
-        .catch((err) => {
-          setError("Impossible de charger l'utilisateur.");
-          console.log(err);
-          setLoading(false);
-        });
+    if (initialUser) {
+      setUserData(initialUser);
     }
-  }, [id]);
+  }, [initialUser]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -48,7 +40,6 @@ export default function AdminUserPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaving(true);
     setError(null);
     setSuccess(null);
 
@@ -62,14 +53,15 @@ export default function AdminUserPage() {
         profile_picture: userData.profile_picture,
       };
 
-      const updated = await adminApi.updateUser(id!, updatePayload);
+      const updated = await updateMutation.mutateAsync({
+        id: id!,
+        data: updatePayload,
+      });
       setUserData(updated);
       setSuccess("Utilisateur mis à jour avec succès.");
       setTimeout(() => setSuccess(null), 3000);
     } catch (err: any) {
       setError(err.response?.data?.message || "Erreur lors de la mise à jour");
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -83,7 +75,7 @@ export default function AdminUserPage() {
     }
   };
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         Chargement...
@@ -105,15 +97,7 @@ export default function AdminUserPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-white px-4 md:px-6 shadow-sm">
-        <Link
-          to="/admin"
-          className="flex items-center gap-2 font-bold text-xl text-blue-600"
-        >
-          <ShieldCheck className="w-6 h-6 text-indigo-600" />
-          <span className="hidden md:inline">Administration</span>
-        </Link>
-      </header>
+      <Navbar />
 
       <main className="flex-1 p-4 md:p-8 max-w-4xl mx-auto w-full">
         <div className="mb-8">
@@ -171,7 +155,7 @@ export default function AdminUserPage() {
           />
           <AdminUserInfoCard
             userData={userData}
-            saving={saving}
+            saving={updateMutation.isPending}
             onChange={handleChange}
           />
         </form>

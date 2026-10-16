@@ -2,6 +2,9 @@ const fs = require("fs");
 const path = require("path");
 const resumeRepository = require("../repositories/resumeRepository");
 
+// Nombre maximum de CVs par candidat (même valeur que MAX_RESUMES côté front)
+const MAX_RESUMES = 10;
+
 async function getResumes(userId) {
   return await resumeRepository.findResumesByUserId(userId);
 }
@@ -13,9 +16,9 @@ async function addResume(userId, file) {
     throw error;
   }
 
-  // Vérifier la limite maximale de 5 CVs par candidat
+  // Vérifier la limite maximale de CVs par candidat
   const count = await resumeRepository.countResumesByUserId(userId);
-  if (count >= 5) {
+  if (count >= MAX_RESUMES) {
     if (file.path && fs.existsSync(file.path)) {
       try {
         fs.unlinkSync(file.path);
@@ -24,7 +27,7 @@ async function addResume(userId, file) {
       }
     }
     const error = new Error(
-      "Vous avez atteint la limite maximale de 5 CVs. Veuillez supprimer un CV existant pour en ajouter un nouveau."
+      `Vous avez atteint la limite maximale de ${MAX_RESUMES} CVs. Veuillez supprimer un CV existant pour en ajouter un nouveau.`
     );
     error.status = 400;
     throw error;

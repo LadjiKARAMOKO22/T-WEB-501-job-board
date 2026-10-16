@@ -40,9 +40,44 @@ function validateLoginInput(data) {
   return null; // Pas d'erreur
 }
 
+const REQUIRED_USER_FIELDS = ["firstname", "lastname", "email"];
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Ne garde que les champs autorisés du body et normalise les valeurs vides.
+ * Renvoie { data, error } : error est non nul si un champ obligatoire est vidé
+ * ou si l'email est invalide.
+ */
+function sanitizeUserUpdate(body, allowedFields) {
+  const data = {};
+
+  for (const field of allowedFields) {
+    if (!(field in body)) continue;
+    let value = body[field];
+
+    if (typeof value === "string") value = value.trim();
+    if (value === "" || value === "undefined") value = null;
+
+    if (REQUIRED_USER_FIELDS.includes(field) && value === null) {
+      return { data: null, error: `Le champ ${field} est obligatoire.` };
+    }
+    data[field] = value;
+  }
+
+  if (data.email) {
+    data.email = data.email.toLowerCase();
+    if (!EMAIL_REGEX.test(data.email)) {
+      return { data: null, error: "Adresse email invalide." };
+    }
+  }
+
+  return { data, error: null };
+}
+
 module.exports = {
   validatePassword,
   validateRegisterInput,
   validateLoginInput,
+  sanitizeUserUpdate,
 };
 
