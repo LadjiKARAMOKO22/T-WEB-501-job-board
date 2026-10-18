@@ -54,10 +54,10 @@ async function createApplication(req, res) {
       resumeId = resume.id;
     }
 
-    // Une seule candidature par offre : même email, ou même compte (même si l'email saisi diffère)
+    // Une seule candidature par offre et par compte
     const [existing] = await db.query(
-      "SELECT id, status FROM application WHERE offer_id = ? AND (email = ? OR user_id = ?) LIMIT 1",
-      [offer_id, applicant.email, req.user.id]
+      "SELECT id, status FROM application WHERE offer_id = ? AND user_id = ? LIMIT 1",
+      [offer_id, req.user.id]
     );
     if (existing.length > 0) {
       return res.status(409).json({ message: ALREADY_APPLIED_MESSAGES[existing[0].status] });
@@ -88,9 +88,9 @@ async function getMyApplications(req, res) {
        FROM application a
        JOIN offer o ON o.id = a.offer_id
        JOIN structure s ON s.id = o.structure_id
-       WHERE a.user_id = ? OR a.email = ?
+       WHERE a.user_id = ?
        ORDER BY a.created_at DESC`,
-      [req.user.id, req.user.email]
+      [req.user.id]
     );
     return res.status(200).json(rows);
   } catch (error) {
@@ -136,7 +136,7 @@ async function updateApplicationStatus(req, res) {
     }
 
     const [rows] = await db.query(
-      `SELECT a.id, a.user_id, a.email, a.status, o.owner_id
+      `SELECT a.id, a.user_id, a.status, o.owner_id
        FROM application a JOIN offer o ON o.id = a.offer_id WHERE a.id = ?`,
       [req.params.id]
     );
