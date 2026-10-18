@@ -12,15 +12,10 @@ const ALREADY_APPLIED_MESSAGES = {
   REJECTED: "Votre candidature à cette offre a été refusée : vous ne pouvez pas postuler à nouveau.",
 };
 
-// Postuler à une offre — visiteur (coordonnées saisies) ou utilisateur connecté
+// Postuler à une offre — candidat connecté (rôle vérifié par la route)
 async function createApplication(req, res) {
   try {
     const { offer_id, firstName, lastName, email, phone, message, resume_id } = req.body;
-
-    // Seuls les candidats (ou visiteurs) postulent : recruteurs et admins non
-    if (req.user && req.user.role !== "STUDENT") {
-      return res.status(403).json({ message: "Seuls les candidats peuvent postuler à une offre." });
-    }
 
     if (!offer_id) {
       return res.status(400).json({ message: "L'offre est obligatoire." });
@@ -34,12 +29,9 @@ async function createApplication(req, res) {
       return res.status(400).json({ message: "Cette offre n'est plus disponible." });
     }
 
-    // Si connecté, on complète les champs manquants avec le profil
-    let profile = {};
-    if (req.user) {
-      const [users] = await db.query("SELECT firstname, lastname, email, phone FROM User WHERE id = ?", [req.user.id]);
-      profile = users[0] || {};
-    }
+    // On complète les champs manquants avec le profil
+    const [users] = await db.query("SELECT firstname, lastname, email, phone FROM User WHERE id = ?", [req.user.id]);
+    const profile = users[0] || {};
 
     const applicant = {
       firstname: (firstName || profile.firstname || "").trim(),
@@ -52,12 +44,9 @@ async function createApplication(req, res) {
       return res.status(400).json({ message: "Veuillez renseigner votre prénom, nom et email." });
     }
 
-    // CV joint : réservé à un utilisateur connecté, et uniquement l'un de SES CVs
+    // CV joint : uniquement l'un de SES CVs
     let resumeId = null;
     if (resume_id) {
-      if (!req.user) {
-        return res.status(401).json({ message: "Connectez-vous pour joindre un CV." });
-      }
       const resume = await resumeRepository.findResumeByIdAndUserId(resume_id, req.user.id);
       if (!resume) {
         return res.status(404).json({ message: "CV introuvable." });
@@ -68,7 +57,7 @@ async function createApplication(req, res) {
     // Une seule candidature par offre : même email, ou même compte (même si l'email saisi diffère)
     const [existing] = await db.query(
       "SELECT id, status FROM application WHERE offer_id = ? AND (email = ? OR user_id = ?) LIMIT 1",
-      [offer_id, applicant.email, req.user?.id || null]
+      [offer_id, applicant.email, req.user.id]
     );
     if (existing.length > 0) {
       return res.status(409).json({ message: ALREADY_APPLIED_MESSAGES[existing[0].status] });
@@ -77,7 +66,7 @@ async function createApplication(req, res) {
     const [result] = await db.query(
       `INSERT INTO application (user_id, offer_id, firstname, lastname, email, phone, message, resume_id)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [req.user?.id || null, offer_id, applicant.firstname, applicant.lastname, applicant.email, applicant.phone, message || null, resumeId]
+      [req.user.id, offer_id, applicant.firstname, applicant.lastname, applicant.email, applicant.phone, message || null, resumeId]
     );
 
     return res.status(201).json({
