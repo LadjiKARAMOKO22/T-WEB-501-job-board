@@ -1,5 +1,4 @@
 const notificationRepository = require("../repositories/notificationRepository");
-const userRepository = require("../repositories/userRepository");
 
 const NOTIFICATIONS_LIMIT = 20;
 
@@ -8,13 +7,6 @@ const APPLICATION_STATUS_NOTIFICATIONS = {
   ACCEPTED: "APPLICATION_ACCEPTED",
   REJECTED: "APPLICATION_REJECTED",
 };
-
-// Compte du candidat : lié à la candidature, ou retrouvé par l'email saisi en postulant
-async function findApplicantId(application) {
-  if (application.user_id) return application.user_id;
-  const user = await userRepository.findUserByEmail(application.email);
-  return user?.id || null;
-}
 
 /**
  * Prévient le candidat d'une décision du recruteur.
@@ -28,11 +20,11 @@ async function notifyApplicationStatusChange(application, status) {
   const type = APPLICATION_STATUS_NOTIFICATIONS[status];
   if (!type) return false;
 
-  const userId = await findApplicantId(application);
-  if (!userId) return false;
+  // Anciennes candidatures de visiteurs (sans compte) : personne à notifier
+  if (!application.user_id) return false;
 
   await notificationRepository.createNotification({
-    userId,
+    userId: application.user_id,
     applicationId: application.id,
     type,
   });

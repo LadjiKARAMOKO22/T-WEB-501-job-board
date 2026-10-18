@@ -14,7 +14,7 @@ import {
   User,
 } from "lucide-react";
 import { type ChangeEvent, type SyntheticEvent, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { AxiosError } from "axios";
 import type { UserRole } from "../../types";
@@ -23,6 +23,8 @@ import { PasswordRequirements } from "../../components/PasswordRequirements";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+  // Page d'où vient le visiteur (ex : l'offre à laquelle il voulait postuler)
+  const from = (useLocation().state as { from?: string } | null)?.from;
   const { register } = useAuth();
 
   const [formData, setFormData] = useState({
@@ -68,7 +70,7 @@ export default function RegisterPage() {
     try {
       setLoading(true);
       await register(formData);
-      navigate("/");
+      navigate(from ?? "/");
     } catch (error: unknown) {
       const axiosErr = error as AxiosError<{ message?: string }>;
       const message =
@@ -148,6 +150,7 @@ export default function RegisterPage() {
               Vous avez déjà un compte ?{" "}
               <Link
                 to="/login"
+                state={{ from }}
                 className="font-semibold text-blue-600 hover:text-blue-500 hover:underline"
               >
                 Se connecter

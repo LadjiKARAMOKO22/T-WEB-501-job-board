@@ -113,7 +113,12 @@ export default function JobCard({ offer }: JobCardProps) {
             )}
             {canApply && !application && (
               <button
-                onClick={() => setPanel(panel === "apply" ? null : "apply")}
+                onClick={() =>
+                  // Visiteur : connexion obligatoire, retour sur l'offre ensuite
+                  user
+                    ? setPanel(panel === "apply" ? null : "apply")
+                    : navigate("/login", { state: { from: `/offers/${offer.id}` } })
+                }
                 className="rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
               >
                 Postuler

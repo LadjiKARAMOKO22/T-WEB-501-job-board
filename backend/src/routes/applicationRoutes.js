@@ -7,11 +7,10 @@ const {
   updateApplicationStatus,
 } = require("../controllers/applicationController");
 const authMiddleware = require("../middlewares/authMiddleware");
-const optionalAuthMiddleware = require("../middlewares/optionalAuthMiddleware");
 const requireRole = require("../middlewares/roleMiddleware");
 
-// Postuler : ouvert aux visiteurs, lié au compte si un token est fourni
-router.post("/", optionalAuthMiddleware, createApplication);
+// Postuler : réservé aux candidats connectés
+router.post("/", authMiddleware, requireRole("STUDENT"), createApplication);
 
 // Candidatures de l'utilisateur connecté
 router.get("/me", authMiddleware, getMyApplications);

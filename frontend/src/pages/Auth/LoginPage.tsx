@@ -12,11 +12,13 @@ import {
   Mail,
 } from "lucide-react";
 import { type ChangeEvent, type SyntheticEvent, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  // Page d'où vient le visiteur (ex : l'offre à laquelle il voulait postuler)
+  const from = (useLocation().state as { from?: string } | null)?.from;
   const { login } = useAuth();
 
   const [formData, setFormData] = useState({
@@ -48,7 +50,7 @@ export default function LoginPage() {
         email: formData.email,
         password: formData.password,
       });
-      navigate(user.role === "ADMIN" ? "/admin" : "/");
+      navigate(from ?? (user.role === "ADMIN" ? "/admin" : "/"));
     } catch (error: unknown) {
       const axiosErr = error as AxiosError<{ message?: string }>;
       const message =
@@ -109,6 +111,7 @@ export default function LoginPage() {
               Vous n'avez pas de compte ?{" "}
               <Link
                 to="/register"
+                state={{ from }}
                 className="font-semibold text-blue-600 hover:text-blue-500 hover:underline"
               >
                 S'inscrire gratuitement

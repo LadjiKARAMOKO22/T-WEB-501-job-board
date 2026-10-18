@@ -139,12 +139,6 @@ export default function ApplyForm({ offerId, onCancel }: ApplyFormProps) {
           </button>
         </div>
       )}
-      {!user && (
-        <p className="text-sm text-slate-500 md:col-span-2">
-          Connectez-vous pour joindre un de vos CVs à votre candidature.
-        </p>
-      )}
-
       {status === "error" && (
         <p className="text-sm text-red-600 md:col-span-2">{errorMessage}</p>
       )}

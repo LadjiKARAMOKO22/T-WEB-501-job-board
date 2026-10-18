@@ -80,7 +80,12 @@ export default function OfferDetailPage() {
           )}
           {canApply && !application && (
             <button
-              onClick={() => setShowApply(!showApply)}
+              onClick={() =>
+                // Visiteur : connexion obligatoire, retour sur cette offre ensuite
+                user
+                  ? setShowApply(!showApply)
+                  : navigate("/login", { state: { from: `/offers/${id}` } })
+              }
               className="rounded-full bg-brand px-8 py-2 font-semibold text-white hover:bg-brand-dark"
             >
               Postuler
